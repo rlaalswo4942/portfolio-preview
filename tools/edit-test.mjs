@@ -33,7 +33,7 @@ const waitPage = async () => { for (let i = 0; i < 60 && !(await ev(`document.qu
 await cdp('Runtime.enable'); await cdp('Page.enable');
 await size(1440);
 await cdp('Page.navigate', { url: URL }); await waitPage();
-check('포스터 30개', (await ev(`document.querySelectorAll('.pst').length`)) === 30);
+check('포스터 5개(라인업만) + 글자 카드 25개', (await ev(`document.querySelectorAll('.pst').length`)) === 5 && (await ev(`document.querySelectorAll('.tile').length`)) === 25);
 
 await key('KeyE', 'ㄷ', 2);
 check('Ctrl+E 켜짐(한글 입력 상태)', await ev(`document.body.classList.contains('editing')`));
