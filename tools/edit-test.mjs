@@ -38,8 +38,8 @@ check('포스터 30개', (await ev(`document.querySelectorAll('.pst').length`)) 
 await key('KeyE', 'ㄷ', 2);
 check('Ctrl+E 켜짐(한글 입력 상태)', await ev(`document.body.classList.contains('editing')`));
 
-// 같은 줄 함께: 시선 마우스 제목을 끌면 라인업 5개 제목이 같이 움직이고, 아래 목록 제목은 그대로
-const t = await rect('[data-edit="p:eye-mouse:title"]');
+// 같은 줄 함께: 보조 뇌(라인업 05) 제목을 끌면 라인업 5개 제목이 같이 움직이고, 아래 목록 제목은 그대로
+const t = await rect('[data-edit="p:brain-axiom:title"]');
 await dragFrom(t.x + 20, t.y + t.h / 2, 30, -20);
 const gt = await L('g:lineup:title');
 check('함께: 라인업 제목 묶음에 저장', gt && gt.x > 0 && gt.y < 0, JSON.stringify(gt));
@@ -83,10 +83,10 @@ check('저장 안 하고 끌 때 물음', dialogs === 1 && (await ev(`localStora
 
 // 새로고침 후 유지
 await cdp('Page.reload'); await sleep(500); await waitPage();
-check('새로고침 후 유지', !!(await ev(`document.querySelector('[data-edit="p:eye-mouse:title"]').style.translate`)) && (await ev(`getComputedStyle(document.documentElement).getPropertyValue('--lineup-s')`)).trim() === String(gc.s));
+check('새로고침 후 유지', !!(await ev(`document.querySelector('[data-edit="p:brain-axiom:title"]').style.translate`)) && (await ev(`getComputedStyle(document.documentElement).getPropertyValue('--lineup-s')`)).trim() === String(gc.s));
 
 // 화면 폭이 달라도 같은 비율
-const ratio = async () => ev(`(()=>{const W=document.documentElement.clientWidth,p=document.querySelector('.lineup .poster:nth-child(3)').getBoundingClientRect(),t=document.querySelector('[data-edit="p:eye-mouse:title"]').getBoundingClientRect(),b=document.querySelector('#bb-play').getBoundingClientRect();return [p.left/W,p.top/W,p.width/W,t.left/W,t.top/W,b.left/W,b.top/W]})()`);
+const ratio = async () => ev(`(()=>{const W=document.documentElement.clientWidth,p=document.querySelector('.lineup .poster:nth-child(3)').getBoundingClientRect(),t=document.querySelector('[data-edit="p:brain-axiom:title"]').getBoundingClientRect(),b=document.querySelector('#bb-play').getBoundingClientRect();return [p.left/W,p.top/W,p.width/W,t.left/W,t.top/W,b.left/W,b.top/W]})()`);
 await sleep(300); const r1440 = await ratio(); await shot('t2-1440');
 await size(960); const r960 = await ratio(); await shot('t3-960');
 await size(390); const r390 = await ratio(); await shot('t4-390');
