@@ -24,7 +24,7 @@ a { color: inherit; }
 .top nav a { text-decoration: none; } .top nav a:hover { color: var(--ink); }
 
 /* 빌보드: 마우스를 올린 작품이 배경·글로 바뀐다 */
-.billboard { position: relative; min-height: 50vh; padding: 15vh 4vw 0; overflow: hidden; }
+.billboard { position: relative; min-height: 50vh; padding: 15vh 4vw 9vh; overflow: hidden; }
 .bb-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s var(--ease); }
 .bb-bg.on { opacity: 1; }
 .billboard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0b0b0c 8%, #0b0b0ccc 38%, #0b0b0c22 75%), linear-gradient(0deg, #0b0b0c 2%, #0b0b0c00 45%); }
@@ -174,7 +174,6 @@ a { color: inherit; }
 </section>
 
 <section class="lineup-wrap" id="lineup">
-  <h2 class="row-title">1차 라인업 <span class="mono">LINEUP · 5</span></h2>
   <div class="lineup" id="lineup-row"></div>
 </section>
 
