@@ -19,6 +19,8 @@ index.html            시안 전체 (CSS·JS 한 파일)
 study-frame.png       스터디 프레임 포스터용 캡처 (2026-12-14 ai-hackathon-notes 첫 화면)
 tools/shots.mjs       화면 확인: 상태별 8장면 PNG
 tools/record.mjs      시연 영상 녹화 (프레임 + list.txt)
+tools/edit-test.mjs   편집자 모드 자동 시험 13항목
+layout.json           (있으면) 편집자 모드로 맞춘 배치 — 모두에게 적용
 demo/preview-demo.mp4 시연 영상 (약 25초, 1920×1080)
 ```
 
@@ -29,6 +31,17 @@ demo/preview-demo.mp4 시연 영상 (약 25초, 1920×1080)
   그래서 포폴 내용을 고치면 시안에도 바로 반영된다. 같은 내용을 시안에 다시 적지 않는다.
 - **1차 라인업**은 `index.html`의 `LINEUP` 배열 하나만 고치면 바뀐다: `slug`·`title`·`sub`·`poster`·`tint`·`intro`.
   - `intro.video` = 실제 영상, `intro.slides` = 사진을 천천히 넘김(Ken Burns), 없으면 제목 애니메이션 + 노란 "임시 — 인트로 영상 제작 예정" 표시.
+- **포스터(2026-12-14)**: 30개 작품 모두 포스터가 있다. 그림 파일이 아니라 부품을 겹친 HTML이다 — 배경(`bg`)·선 그림(`motif`)·번호(`num`, 라인업만)·상태(`badge`)·제목(`title`)·부제(`sub`). `posterHTML()`이 만든다.
+  - 실제 화면이 있는 작품(`LINEUP`의 `poster`)은 그 화면이 배경, 나머지는 작품 색(`tint`, 분야 `HUES` + 순서별 22° 차이) 그라데이션 + 작품 전용 선 그림(`MOTIF[slug]`, 없으면 분야 그림 `MOTIF['cat-…']`).
+  - 제목·부제는 포폴 카드 제목을 ` — `로 나눠 씀. 글자 크기는 포스터 폭 기준(`cqw`)이라 큰 라인업·작은 목록 포스터에서 비율이 같다.
+  - 새 작품이 포폴에 추가되면 분야 그림으로 자동 포스터가 생긴다. 전용 그림은 `MOTIF`에 100×100 선 그림 SVG 경로로 추가.
+- 아래 목록은 작은 포스터(2:3) + 한 줄 설명 격자.
+- **편집자 모드 (Ctrl+E, 2026-12-14)**: `data-edit="이름"`이 붙은 객체마다 위치(x, y)·크기(s)를 따로 바꾼다.
+  - 조작: 누르기 = 선택, 끌기 = 이동, 노란 점 끌기 = 크기, 방향키 1px(Shift 10), +/−, Delete = 원래대로, Ctrl+Z, Esc, '바깥 객체 선택'(예: 제목 → 카드 전체). 편집 중엔 링크·창 열기 막힘. 단축키는 한글 입력 상태에서도 되게 `e.code === 'KeyE'`.
+  - 객체 이름: `p:<slug>:bg|motif|num|badge|title|sub`(포스터 부품), `card:<slug>`(카드 전체), `bb:cat|title|sub|hook|play`(위 큰 화면), `lineup:row`, `cat:<id>:head|desc`, `cats:title`.
+  - 적용 방식: CSS 개별 속성 `translate`·`scale`(원래 `transform`·마우스 올림 효과와 겹치지 않음). 포스터 부품은 `cqw`, 나머지는 `px`.
+  - 저장: 이 브라우저 localStorage(`pp-layout`)에 자동 저장 → **모두에게 적용하려면 패널의 '파일로 저장'으로 받은 `layout.json`을 저장소 맨 위에 커밋·push**. 페이지는 localStorage가 있으면 그것을, 없으면 `layout.json`을 쓴다. '저장소 기준으로' = localStorage 지우고 다시 불러오기.
+  - 공개 사이트라 누구나 Ctrl+E를 누를 수 있지만, 바뀐 내용은 그 사람 브라우저에만 남는다.
 - 상세 창 주소는 `#p/<slug>` (링크 공유·뒤로 가기 됨). Esc·✕·바깥 누르기로 닫힘.
 - 움직임: 포스터 마우스 올림 = 1.09배 + 흰 테두리, 나머지는 어두워짐, 위 큰 화면(빌보드)이 그 작품으로 바뀜. 누르면 카드 자리에서 창으로 커짐. `prefers-reduced-motion`이면 움직임 끔. 휴대폰은 포스터를 옆으로 밀어 넘김.
 
@@ -37,10 +50,10 @@ demo/preview-demo.mp4 시연 영상 (약 25초, 1920×1080)
 | 라인업 | 작품 | 포스터 | 인트로 |
 |---|---|---|---|
 | 01 | Pia (`pia`) | 실제 화면 | 실제 영상 hud-demo.mp4 |
-| 02 | 삐봇 (`bbibot`) | **임시**(색+글씨) | **임시**(제목 애니메이션) |
+| 02 | 삐봇 (`bbibot`) | 생성 포스터(공 로봇 그림) | **임시**(제목 애니메이션) |
 | 03 | 잃어버린 조각 (`escape-room`) | 실제 화면 | 사진 5장 넘김 |
 | 04 | 스터디 프레임 (`study-frame`) | 사이트 캡처 | 캡처 1장 |
-| 05 | 시선 마우스 (`eye-mouse`) | **임시**(색+글씨) | **임시**(제목 애니메이션) |
+| 05 | 시선 마우스 (`eye-mouse`) | 생성 포스터(눈+커서 그림) | **임시**(제목 애니메이션) |
 
 - 라인업 5개는 Claude가 제안한 안이고 **사용자 확정 전**이다(의견 수렴 중).
 - 사용자 결정 대기: ① 라인업 구성 ② 어두운 극장풍(지금) vs 지금 포폴 같은 흰 바탕 ③ 인트로 영상 없는 작품을 임시 화면으로 낼지, 영상을 다 만든 뒤 낼지.
@@ -49,7 +62,9 @@ demo/preview-demo.mp4 시연 영상 (약 25초, 1920×1080)
 ## 남은 일
 
 - [ ] 사용자 결정 ①②③ 받기
-- [ ] 삐봇·시선 마우스 세로 포스터 이미지, 인트로 영상(15~30초 화면 녹화)
+- [ ] (선택) 생성 포스터 대신 실제 화면·대표 이미지를 쓸 작품은 `LINEUP`이나 작품 정보에 `poster` 지정
+- [ ] 편집자 모드로 맞춘 배치를 `layout.json`으로 저장소에 올리기(사용자가 할 때)
+- [ ] 삐봇·시선 마우스 인트로 영상(15~30초 화면 녹화)
 - [ ] 잃어버린 조각·스터디 프레임 인트로 영상(지금은 사진 넘김)
 - [ ] 이미지·영상 규칙은 portfolio-site AGENTS.md와 같게: webp, mp4(ffmpeg H.264 `-crf 28 -movflags +faststart -an`, 가로 1280), 표지 `*-poster.webp`
 - [ ] 다 되면 아래 '이관 절차'
@@ -63,6 +78,7 @@ demo/preview-demo.mp4 시연 영상 (약 25초, 1920×1080)
    - 상세 창의 fetch는 `projects/<slug>.html` 그대로 쓰면 된다(상세 페이지 30개는 그대로 둠, 직접 열어도 작동).
    - `noindex`·"개편 시안" 표시·`[개편 시안]` 제목 빼기. 원래 head(설명·파비콘)와 hero(이름·역할·소개)·footer(메일·mkim.vercel.app) 내용 살리기.
    - `study-frame.png` 등 시안 전용 이미지는 `assets/img/<slug>/*.webp`로 옮기기.
+   - `layout.json`도 함께 옮기고, 편집자 모드를 실제 사이트에 남길지 사용자에게 묻기(남기면 방문자도 Ctrl+E로 켤 수 있음 — 저장은 각자 브라우저뿐).
 3. portfolio-site AGENTS.md의 구조·디자인 설명(화이트+#111 모노크롬, `.grid`/`a.card`)을 새 구조로 고치기.
 4. push → `gh api repos/rlaalswo4942/portfolio-site/pages/builds/latest`가 `built` → `https://mkim.vercel.app`이 새 화면으로 넘어오는지 확인(QR 경로).
 5. 시안 저장소는 사용자에게 물어보고 보관 또는 삭제.
@@ -72,6 +88,8 @@ demo/preview-demo.mp4 시연 영상 (약 25초, 1920×1080)
 출력 폴더는 저장소 밖(예: 임시 폴더)에 둔다.
 
 ```bash
+# 편집자 모드 시험 — 매번 새 빈 폴더(13항목 OK여야 함)
+node tools/edit-test.mjs <새 폴더>
 # 화면 확인 — 배포본 / 로컬 파일
 node tools/shots.mjs <출력폴더> 1440 900
 URL="file:///<저장소 경로>/index.html" node tools/shots.mjs <출력폴더> 390 844

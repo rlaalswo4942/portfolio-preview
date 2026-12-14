@@ -51,18 +51,26 @@ a { color: inherit; }
 .lineup { display: grid; grid-template-columns: repeat(5, minmax(0, 15rem)); justify-content: start; gap: 1.1rem; padding: 1.4rem 0 2rem; }
 .poster { position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; text-decoration: none; background: #222; outline: none;
   transition: transform .35s var(--ease), opacity .35s, box-shadow .35s, filter .35s; box-shadow: 0 6px 20px #0008; }
-.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
-.poster .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4.2rem; font-weight: 900; color: #ffffff1f; letter-spacing: -.05em; line-height: 1.05; text-align: center; word-break: keep-all; padding: 0 .5rem; }
-.poster .shade { position: absolute; inset: 0; background: linear-gradient(0deg, #000d 5%, #0000 55%); }
-.poster .num { position: absolute; top: .7rem; left: .8rem; font-size: .75rem; letter-spacing: .1em; color: #fffc; }
-.poster .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 1rem; }
-.poster h3 { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
-.poster .sub { font-size: .85rem; color: var(--text-2); margin-top: .2rem; }
-.poster .cta { font-size: .8rem; font-weight: 700; margin-top: .7rem; opacity: 0; transform: translateY(6px); transition: .3s var(--ease); }
+/* 포스터: 부품(배경·그림·번호·상태·제목·부제)을 겹쳐 만든다. 부품마다 편집자 모드로 따로 옮기고 키울 수 있다.
+   크기는 포스터 폭 기준(cqw)이라 큰 라인업 포스터와 작은 목록 포스터에서 비율이 같다. */
+.pst { position: absolute; inset: 0; container-type: size; overflow: hidden; --t2: color-mix(in oklab, var(--t1) 30%, #000);
+  background: radial-gradient(130% 85% at 85% 0%, var(--t1), var(--t2) 55%, #0b0b0c 100%); }
+.pst-bg { position: absolute; inset: 0; transition: transform .6s var(--ease); }
+.pst-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pst-bg.gen::after { content: ""; position: absolute; inset: 0; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.pst-motif { position: absolute; left: 18cqw; top: 13cqh; width: 64cqw; height: 64cqw; fill: none; stroke: #fff; color: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .92; filter: drop-shadow(0 0 3cqw var(--t1)); }
+.pst .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #000e 4%, #0000 58%); }
+.pst-num { position: absolute; top: 5cqw; left: 6cqw; font-size: 4.6cqw; letter-spacing: .1em; color: #fffc; }
+.pst-meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 6cqw; }
+.pst .status { font-size: max(9px, 4.4cqw); padding: .25em .7em; }
+.pst h3 { font-size: 11cqw; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; margin-top: 2.5cqw; word-break: keep-all; }
+.pst-sub { font-size: max(10px, 5.4cqw); color: #ffffffc0; margin-top: 1.5cqw; word-break: keep-all; }
+.pst .cta { font-size: max(10px, 5cqw); font-weight: 700; margin-top: 4cqw; opacity: 0; transform: translateY(6px); transition: .3s var(--ease); }
 @media (hover: hover) {
   .lineup:hover .poster:not(:hover) { opacity: .45; filter: saturate(.6); transform: scale(.97); }
   .poster:hover, .poster:focus-visible { transform: scale(1.09) translateY(-6px); box-shadow: 0 0 0 2px #fff, 0 22px 50px #000c; z-index: 3; }
-  .poster:hover img { transform: scale(1.05); }
+  .poster:hover .pst-bg { transform: scale(1.05); }
   .poster:hover .cta, .poster:focus-visible .cta { opacity: 1; transform: none; }
 }
 .poster:focus-visible { box-shadow: 0 0 0 3px #fff; }
@@ -74,16 +82,37 @@ a { color: inherit; }
 .cat-head .mono { color: var(--text-3); font-size: .8rem; }
 .cat-head h2 { font-size: 1.3rem; font-weight: 800; }
 .cat-desc { color: var(--text-2); font-size: .92rem; margin: .3rem 0 1rem; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
-.tile { display: block; position: relative; padding: 1.1rem 1.1rem 1rem; min-height: 132px; border-radius: 8px; background: var(--panel); text-decoration: none; border: 1px solid var(--line); overflow: hidden;
-  transition: transform .3s var(--ease), border-color .3s, background .3s, opacity .3s; }
-.tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--tint, #fff); opacity: .8; }
-.tile h3 { font-size: 1.02rem; font-weight: 700; margin: .55rem 0 .35rem; line-height: 1.35; }
-.tile p { font-size: .85rem; color: var(--text-2); line-height: 1.5; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 1.4rem 1rem; }
+.tile { display: block; position: relative; text-decoration: none; transition: transform .3s var(--ease), opacity .3s; }
+.tile-pst { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px #0007; transition: box-shadow .3s; }
+.tile-desc { font-size: .82rem; color: var(--text-2); line-height: 1.5; margin-top: .55rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (hover: hover) {
-  .tiles:hover .tile:not(:hover) { opacity: .6; }
-  .tile:hover, .tile:focus-visible { transform: scale(1.04); border-color: #fff; background: #1d1d20; z-index: 2; }
+  .tiles:hover .tile:not(:hover) { opacity: .55; }
+  .tile:hover, .tile:focus-visible { transform: scale(1.05); z-index: 2; }
+  .tile:hover .tile-pst, .tile:focus-visible .tile-pst { box-shadow: 0 0 0 2px #fff, 0 16px 36px #000c; }
 }
+
+/* 편집자 모드 (Ctrl+E) */
+body.editing { user-select: none; }
+body.editing .poster, body.editing .tile { transform: none !important; opacity: 1 !important; filter: none !important; }
+body.editing .pst-bg { transform: none !important; }
+body.editing [data-edit] { cursor: move; }
+body.editing [data-edit]:hover:not(:has([data-edit]:hover)) { outline: 1px dashed #ffd400; outline-offset: 2px; }
+#ed-box { position: fixed; z-index: 70; pointer-events: none; border: 2px solid #ffd400; display: none; }
+#ed-box span { position: absolute; left: -2px; bottom: 100%; background: #ffd400; color: #111; font-size: 11px; font-weight: 700; padding: 1px 6px; white-space: nowrap; }
+#ed-h { position: absolute; right: -8px; bottom: -8px; width: 14px; height: 14px; background: #ffd400; border: 2px solid #111; border-radius: 50%; pointer-events: auto; cursor: nwse-resize; }
+#ed-panel { position: fixed; right: 12px; top: 64px; z-index: 80; width: 360px; max-width: calc(100vw - 24px); background: #1b1b1f; border: 1px solid #ffd400; border-radius: 10px; padding: .8rem .9rem; font-size: .8rem; color: var(--text-2); box-shadow: 0 10px 40px #000a; user-select: none; }
+#ed-panel[hidden] { display: none; }
+#ed-panel b { color: #ffd400; font-size: .9rem; }
+#ed-fold { float: right; padding: .1rem .5rem !important; }
+#ed-panel.mini > :not(.head) { display: none; }
+#ed-name { color: var(--ink); font-weight: 700; margin: .45rem 0; min-height: 1.2em; }
+#ed-panel .row { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: .35rem 0; }
+#ed-panel input { width: 4.6rem; background: #000; color: #fff; border: 1px solid #444; border-radius: 4px; padding: .2rem .35rem; font: inherit; }
+#ed-panel button { background: #2a2a30; color: #fff; border: 1px solid #444; border-radius: 4px; padding: .3rem .55rem; font: inherit; cursor: pointer; }
+#ed-panel button:hover { border-color: #ffd400; }
+#ed-panel button.main { background: #ffd400; color: #111; border-color: #ffd400; font-weight: 700; }
+#ed-panel .help { font-size: .72rem; line-height: 1.55; color: var(--text-3); margin-top: .5rem; }
 
 /* 상세 창 (모달) */
 #modal { position: fixed; inset: 0; z-index: 40; overflow-y: auto; }
@@ -102,6 +131,7 @@ a { color: inherit; }
 .title-card .tc-big { font-size: clamp(2.5rem, 8vw, 5.5rem); font-weight: 900; letter-spacing: -.03em; }
 .title-card .tc-big span { display: inline-block; opacity: 0; transform: translateY(40%); animation: rise .6s var(--ease) forwards; }
 .title-card .tc-hook { font-size: 1.1rem; color: #fffd; margin-top: .6rem; opacity: 0; animation: fade .8s 1s forwards; }
+.title-card .tc-motif { position: absolute; right: 7%; top: 50%; width: 34%; transform: translateY(-50%); fill: none; stroke: #fff; color: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; filter: drop-shadow(0 0 18px var(--t1)); animation: fade 1.2s .4s forwards; }
 .title-card .tc-note { position: absolute; top: 1rem; left: 1rem; font-size: .72rem; color: #111; background: #ffd400; padding: .2rem .5rem; border-radius: 3px; font-weight: 700; }
 @keyframes rise { to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -165,16 +195,16 @@ a { color: inherit; }
 <section class="billboard" aria-live="polite">
   <div class="bb-bg"></div><div class="bb-bg"></div>
   <div class="bb-text">
-    <p class="eyebrow" id="bb-cat"></p>
-    <h1 class="bb-title" id="bb-title"></h1>
-    <p class="bb-sub" id="bb-sub"></p>
-    <p class="bb-hook" id="bb-hook"></p>
-    <a class="btn" id="bb-play" href="#">▶ 인트로 보기</a>
+    <p class="eyebrow" id="bb-cat" data-edit="bb:cat"></p>
+    <h1 class="bb-title" id="bb-title" data-edit="bb:title"></h1>
+    <p class="bb-sub" id="bb-sub" data-edit="bb:sub"></p>
+    <p class="bb-hook" id="bb-hook" data-edit="bb:hook"></p>
+    <a class="btn" id="bb-play" href="#" data-edit="bb:play">▶ 인트로 보기</a>
   </div>
 </section>
 
 <section class="lineup-wrap" id="lineup">
-  <div class="lineup" id="lineup-row"></div>
+  <div class="lineup" id="lineup-row" data-edit="lineup:row"></div>
 </section>
 
 <main class="cats" id="cats"></main>
@@ -196,6 +226,30 @@ a { color: inherit; }
 
 <p class="preview-flag">개편 시안 · 임시 사이트</p>
 
+<div id="ed-box"><span id="ed-label"></span><div id="ed-h" title="끌어서 크기 조절"></div></div>
+<div id="ed-panel" hidden>
+  <div class="head"><b>편집자 모드</b> <span>· Ctrl+E로 끄기</span><button id="ed-fold" title="접기/펴기">접기</button></div>
+  <p id="ed-name">바꿀 객체를 누르세요</p>
+  <div class="row">
+    <label>X <input id="ed-x" type="number" step="1"></label>
+    <label>Y <input id="ed-y" type="number" step="1"></label>
+    <label>크기 <input id="ed-s" type="number" step="5" min="10">%</label>
+    <span id="ed-unit"></span>
+  </div>
+  <div class="row">
+    <button id="ed-parent">바깥 객체 선택</button>
+    <button id="ed-reset">이 객체 원래대로</button>
+    <button id="ed-undo">되돌리기</button>
+  </div>
+  <div class="row">
+    <button id="ed-save" class="main">파일로 저장 (layout.json)</button>
+    <button id="ed-resetall">전체 원래대로</button>
+    <button id="ed-repo">저장소 기준으로</button>
+  </div>
+  <p class="help">누르기 = 선택 · 끌기 = 이동 · 노란 점 끌기 = 크기 · 방향키 1px (Shift 10px) · + / − 크기 · Delete 원래대로 · Ctrl+Z 되돌리기 · Esc 선택 해제<br>
+  바꾼 내용은 이 브라우저에 자동 저장됩니다. 모두에게 보이게 하려면 '파일로 저장' → layout.json을 저장소에 올립니다.</p>
+</div>
+
 <script>
 // 내용·사진·영상은 지금 운영 중인 포폴 사이트에서 그대로 불러온다(같은 내용을 두 곳에 두지 않기 위해).
 const BASE = 'https://rlaalswo4942.github.io/portfolio-site/';
@@ -211,22 +265,65 @@ const LINEUP = [
     intro: { slides: ['study-frame.png'] } },
   { slug: 'eye-mouse', title: '시선 마우스', sub: '눈으로 쓰는 마우스', tint: '#7b3aff' },
 ];
-const TINTS = ['#2048ff', '#e0445a', '#ff7a00', '#2f8f68', '#7b3aff', '#00a3c4', '#c4a000', '#8a8a8a', '#d94fa8', '#ff7a00'];
+const HUES = { 'cat-ai': 225, 'cat-game': 350, 'cat-mobile': 25, 'cat-web': 160, 'cat-util': 265, 'cat-devtool': 195, 'cat-bot': 245, 'cat-infra': 210, 'cat-study': 140, 'cat-store': 30 };
+// 포스터 그림: 실제 화면이 없는 작품은 분야별 선 그림(작품 전용 그림이 있으면 그것)을 쓴다. 100×100 기준.
+const MOTIF = {
+  'cat-ai': '<path d="M10 50h6M24 36v28M36 22v56M48 32v36M60 14v72M72 28v44M84 42v16"/>',
+  'cat-game': '<path d="M26 36h48a15 15 0 0 1 15 14l3 17a8 8 0 0 1-14 6l-9-10H31l-9 10a8 8 0 0 1-14-6l3-17a15 15 0 0 1 15-14z"/><path d="M31 47v13M24.5 53.5h13"/><circle cx="66" cy="49" r="3"/><circle cx="75" cy="58" r="3"/>',
+  'cat-mobile': '<rect x="31" y="10" width="38" height="80" rx="8"/><path d="M44 82h12"/><rect x="38" y="22" width="24" height="12" rx="3"/><rect x="38" y="40" width="24" height="12" rx="3"/><path d="M38 60h16"/>',
+  'cat-web': '<rect x="10" y="18" width="80" height="64" rx="6"/><path d="M10 30h80"/><circle cx="18" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="50" cy="56" r="16"/><path d="M34 56h32M50 40c-8 9-8 23 0 32M50 40c8 9 8 23 0 32"/>',
+  'cat-util': '<rect x="10" y="16" width="64" height="50" rx="5"/><path d="M10 27h64M18 40h30M18 50h20"/><path d="M58 48l28 11-12 4-5 13z"/>',
+  'cat-devtool': '<path d="M34 28L14 50l20 22M66 28l20 22-20 22M57 20L43 80"/>',
+  'cat-bot': '<path d="M12 20h46a7 7 0 0 1 7 7v22a7 7 0 0 1-7 7H32l-13 11V56h-7a7 7 0 0 1-7-7V27a7 7 0 0 1 7-7z"/><path d="M73 38h8a7 7 0 0 1 7 7v20a7 7 0 0 1-7 7h-4v10L66 72H50a7 7 0 0 1-7-7v-3"/><path d="M22 38h26"/>',
+  'cat-infra': '<ellipse cx="50" cy="22" rx="28" ry="9"/><path d="M22 22v54c0 5 12.5 9 28 9s28-4 28-9V22M22 40c0 5 12.5 9 28 9s28-4 28-9M22 58c0 5 12.5 9 28 9s28-4 28-9"/>',
+  'cat-study': '<path d="M50 28c-10-7-24-8-38-5v54c14-3 28-2 38 5 10-7 24-8 38-5V23c-14-3-28-2-38 5zM50 28v54"/><path d="M22 38h18M22 48h18M60 38h18M60 48h18"/>',
+  'cat-store': '<path d="M20 34h60l-5 52H25z"/><path d="M37 42V28a13 13 0 0 1 26 0v14"/>',
+  // 작품 전용 그림
+  'stt': '<rect x="18" y="14" width="18" height="34" rx="9"/><path d="M12 40a15 15 0 0 0 30 0M27 55v10M19 65h16"/><path d="M54 28h34M54 40h28M54 52h32M54 64h20"/>',
+  'pia-translate': '<rect x="28" y="10" width="44" height="80" rx="8"/><path d="M36 26h28v18H50l-7 6v-6h-7z"/><path d="M36 56h28v18h-7v6l-7-6H36z"/><path d="M44 82h12"/>',
+  'pia-discord-bot': '<rect x="14" y="38" width="46" height="36" rx="10"/><circle cx="29" cy="56" r="4" fill="currentColor"/><circle cx="45" cy="56" r="4" fill="currentColor"/><path d="M37 38v-10"/><circle cx="37" cy="24" r="3"/><path d="M60 12h26a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5h-7l-7 7v-7H60a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5z"/><path d="M24 80v8M50 80v8"/>',
+  'brain-axiom': '<circle cx="50" cy="18" r="5"/><circle cx="20" cy="44" r="5"/><circle cx="80" cy="44" r="5"/><circle cx="32" cy="80" r="5"/><circle cx="68" cy="80" r="5"/><circle cx="50" cy="50" r="8"/><path d="M50 23v19M25 45l17 3M75 45l-17 3M35 76l10-19M65 76L55 57M24 40l22-19M76 40L54 21M37 80h26"/>',
+  'jeonghae': '<path d="M14 10h72"/><path d="M50 10q-4 30-22 52"/><circle cx="26" cy="66" r="6"/><path d="M26 72v12M26 76l-8 6M26 76l8 6"/><path d="M60 64l9-4 4 9-9 4zM74 42l7-2 2 7-7 2zM56 36l5-1 1 5-5 1z"/>',
+  'rhythm-jam': '<path d="M36 58V20l38-8v40"/><circle cx="28" cy="58" r="8"/><circle cx="66" cy="52" r="8"/><path d="M36 30l38-8"/><path d="M12 86h76M12 86v-9M31 86v-9M50 86v-9M69 86v-9M88 86v-9"/>',
+  'episode-zero': '<path d="M30 30l-9-18 16 10M70 30l9-18-16 10"/><path d="M27 34q23-14 46 0v22q-23 30-46 0z"/><path d="M37 48l9 3M63 48l-9 3M44 66h12"/>',
+  'magic-lore': '<circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="26"/><path d="M50 24l15 47-40-29h50L35 71z"/>',
+  'sisa-app': '<rect x="14" y="16" width="62" height="68" rx="4"/><path d="M76 28h10v48a6 6 0 0 1-12 0M24 28h42M24 40h18M24 50h18M24 62h42M24 72h42"/><rect x="48" y="38" width="18" height="16"/>',
+  'karl': '<rect x="12" y="20" width="56" height="54" rx="6"/><path d="M12 34h56M26 14v12M54 14v12M22 46h8M36 46h8M50 46h8M22 58h8M36 58h8"/><path d="M78 56a10 10 0 0 1 10 10v8H68v-8a10 10 0 0 1 10-10zM75 80h6"/>',
+  'market-drawer': '<path d="M12 60l18-18 14 10 22-26 20 8"/><path d="M76 26h10v10"/><rect x="12" y="70" width="76" height="18" rx="3"/><path d="M42 79h16"/>',
+  'software-platform': '<rect x="10" y="16" width="80" height="64" rx="6"/><path d="M10 28h80"/><rect x="18" y="36" width="19" height="16" rx="2"/><rect x="41" y="36" width="19" height="16" rx="2"/><rect x="64" y="36" width="18" height="16" rx="2"/><path d="M18 62h28M18 70h18"/><rect x="58" y="61" width="24" height="11" rx="5.5"/>',
+  'jeonju-crowd-map': '<path d="M50 86S26 60 26 42a24 24 0 0 1 48 0c0 18-24 44-24 44z"/><circle cx="50" cy="42" r="8"/><circle cx="14" cy="70" r="3" fill="currentColor"/><circle cx="86" cy="62" r="3" fill="currentColor"/><circle cx="80" cy="80" r="3" fill="currentColor"/><circle cx="20" cy="86" r="3" fill="currentColor"/>',
+  'pathlight': '<path d="M28 90V20a8 8 0 0 1 8-8h20"/><path d="M50 12h16l4 8H46z"/><path d="M50 22L34 72M68 22l16 50" stroke-dasharray="3 5"/><path d="M12 90h76M44 80l4 2M58 76l4 2"/>',
+  'home-fridge': '<rect x="27" y="8" width="46" height="84" rx="6"/><path d="M27 38h46M35 20v10M35 46v16"/><circle cx="58" cy="64" r="6"/><path d="M58 58q2-5 6-6"/>',
+  'storage-cleanup': '<rect x="10" y="28" width="58" height="34" rx="5"/><circle cx="56" cy="45" r="3"/><path d="M18 45h22"/><circle cx="68" cy="66" r="14"/><path d="M78 76l10 10"/>',
+  'remocon': '<rect x="33" y="8" width="34" height="84" rx="13"/><circle cx="50" cy="26" r="7"/><path d="M42 44h4M54 44h4M42 54h4M54 54h4M42 64h4M54 64h4M44 78h12"/>',
+  'gesture-control': '<path d="M34 54V24a5 5 0 0 1 10 0v26M44 48V16a5 5 0 0 1 10 0v32M54 48V20a5 5 0 0 1 10 0v30M64 50V30a5 5 0 0 1 10 0v26c0 18-10 32-26 32-12 0-18-6-24-16l-10-16a5 5 0 0 1 8-6l8 10"/>',
+  'desktop-cleanup': '<rect x="10" y="12" width="80" height="56" rx="5"/><path d="M40 84h20M50 68v16"/><path d="M20 26h10l3 4h12v14H20zM55 26h10l3 4h12v14H55z"/><path d="M24 56h52" stroke-dasharray="4 4"/>',
+  'projectbridge': '<rect x="6" y="20" width="30" height="22" rx="3"/><rect x="64" y="20" width="30" height="22" rx="3"/><path d="M13 50h16M71 50h16"/><path d="M18 74q32-32 64 0M18 74h64M34 74V62M50 74V56M66 74V62"/>',
+  'vibecoding-kit': '<path d="M50 10l36 18v44L50 90 14 72V28z"/><path d="M14 28l36 18 36-18M50 46v44"/><path d="M34 52l-8 10 8 10M62 56l-8 16"/>',
+  'gamejam-translate-bot': '<path d="M10 14h36a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H26l-10 9v-9h-6a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z"/><path d="M54 50h36a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5h-6v9l-10-9H54a5 5 0 0 1-5-5V55a5 5 0 0 1 5-5z"/><path d="M18 28h22M62 64h22M68 22a16 16 0 0 1 14 16l4-5M32 80a16 16 0 0 1-14-16l-4 5"/>',
+  'axton-backup': '<ellipse cx="40" cy="22" rx="26" ry="8"/><path d="M14 22v46c0 4.4 11.6 8 26 8M66 22v18M14 45c0 4.4 11.6 8 26 8"/><circle cx="70" cy="68" r="18"/><path d="M70 58v10l7 5"/>',
+  'workbook-qna': '<path d="M12 18h30a6 6 0 0 1 6 6v62a5 5 0 0 0-5-5H12z"/><path d="M88 18H58a6 6 0 0 0-6 6v62a5 5 0 0 1 5-5h31z"/><path d="M20 34h20M20 44h20M20 54h14"/><path d="M60 34h20" stroke-width="7" opacity=".55"/><path d="M62 52a8 8 0 1 1 10 8v5M72 73v1"/>',
+  'bbibot': '<circle cx="50" cy="50" r="30"/><circle cx="40" cy="46" r="4.5" fill="currentColor"/><circle cx="60" cy="46" r="4.5" fill="currentColor"/><path d="M40 61q10 7 20 0M50 20v-8"/><circle cx="50" cy="9" r="3"/><path d="M10 92l10-10h60l10 10"/><rect x="24" y="84" width="14" height="8" rx="1"/>',
+  'eye-mouse': '<path d="M8 48q42-38 84 0-42 38-84 0z"/><circle cx="50" cy="48" r="13"/><circle cx="50" cy="48" r="4.5" fill="currentColor"/><path d="M64 62l22 9-10 3-4 11z"/>',
+};
+const motifOf = it => MOTIF[it.slug] || MOTIF[it.catId];
 const $ = s => document.querySelector(s);
-const items = {};   // slug → {title, sub, cat, status:[cls, text], desc, tint, poster, intro}
+const items = {};   // slug → {title, sub, cat, catId, status:[cls, text], desc, tint, poster, intro}
 
 async function getDoc(url) { return new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html'); }
 
 // 지금 index.html의 카테고리·카드를 그대로 읽어 온다(내용을 두 번 적지 않기 위해).
 async function load() {
-  const doc = await getDoc(BASE + 'index.html');
-  const cats = [...doc.querySelectorAll('section.category')].map((sec, i) => ({
+  const [doc] = await Promise.all([getDoc(BASE + 'index.html'), loadLayout()]);
+  const cats = [...doc.querySelectorAll('section.category')].map(sec => ({
     id: sec.id, num: sec.querySelector('.cat-num').textContent, name: sec.querySelector('h2').textContent,
-    desc: sec.querySelector('.cat-desc')?.textContent || '', tint: TINTS[i % TINTS.length],
-    cards: [...sec.querySelectorAll('a.card')].map(a => {
-      const st = a.querySelector('.status');
-      const it = { slug: a.getAttribute('href').match(/projects\/(.+)\.html/)[1], title: a.querySelector('.card-title').textContent,
-        desc: a.querySelector('.card-desc').textContent, status: [st.classList[1], st.textContent], cat: sec.querySelector('h2').textContent, tint: TINTS[i % TINTS.length] };
+    desc: sec.querySelector('.cat-desc')?.textContent || '',
+    cards: [...sec.querySelectorAll('a.card')].map((a, j) => {
+      const st = a.querySelector('.status'), [title, sub = ''] = a.querySelector('.card-title').textContent.split(' — ');
+      const h = (HUES[sec.id] ?? 0) + j * 22, sat = sec.id === 'cat-infra' ? 25 : 80;
+      const it = { slug: a.getAttribute('href').match(/projects\/(.+)\.html/)[1], title, sub,
+        desc: a.querySelector('.card-desc').textContent, status: [st.classList[1], st.textContent],
+        cat: sec.querySelector('h2').textContent, catId: sec.id, tint: `hsl(${h} ${sat}% 55%)` };
       items[it.slug] = it;
       return it;
     }),
@@ -238,27 +335,44 @@ async function load() {
 const statusHTML = s => `<span class="status ${s[0]}">${s[1]}</span>`;
 const artBG = it => it.poster ? `url("${it.poster}")` : `radial-gradient(120% 90% at 80% 10%, ${it.tint}, #0b0b0c 70%)`;
 
+// 포스터 한 장. data-edit = 편집자 모드에서 고를 수 있는 객체 이름(작품마다 따로 저장됨)
+function posterHTML(it, { num, cta } = {}) {
+  const k = `p:${it.slug}:`;
+  return `<div class="pst" data-edit-box style="--t1:${it.tint}">
+    <div class="pst-bg${it.poster ? '' : ' gen'}" data-edit="${k}bg">${it.poster ? `<img src="${it.poster}" alt="" loading="lazy">` : ''}</div>
+    ${it.poster ? '' : `<svg class="pst-motif" data-edit="${k}motif" viewBox="0 0 100 100" aria-hidden="true">${motifOf(it)}</svg>`}
+    <div class="shade"></div>
+    ${num ? `<span class="pst-num mono" data-edit="${k}num">${num}</span>` : ''}
+    <div class="pst-meta">
+      <div data-edit="${k}badge">${statusHTML(it.status)}</div>
+      <h3 data-edit="${k}title">${it.title}</h3>
+      ${it.sub ? `<p class="pst-sub" data-edit="${k}sub">${it.sub}</p>` : ''}
+      ${cta ? '<p class="cta">▶ 눌러서 인트로 보기</p>' : ''}
+    </div>
+  </div>`;
+}
+
 function render(cats) {
-  $('#lineup-row').innerHTML = LINEUP.map((l, i) => { const it = items[l.slug]; return `
-    <a class="poster" href="#p/${it.slug}" data-slug="${it.slug}" style="background:${it.poster ? '#222' : artBG(it)}">
-      ${it.poster ? `<img src="${it.poster}" alt="" loading="lazy">` : `<div class="art">${it.title}</div>`}
-      <div class="shade"></div>
-      <span class="num mono">LINEUP ${String(i + 1).padStart(2, '0')}</span>
-      <div class="meta">${statusHTML(it.status)}<h3>${it.title}</h3><p class="sub">${it.sub}</p><p class="cta">▶ 눌러서 인트로 보기</p></div>
-    </a>`; }).join('');
+  $('#lineup-row').innerHTML = LINEUP.map((l, i) => `
+    <a class="poster" href="#p/${l.slug}" data-slug="${l.slug}" data-edit="card:${l.slug}">
+      ${posterHTML(items[l.slug], { num: `LINEUP ${String(i + 1).padStart(2, '0')}`, cta: true })}
+    </a>`).join('');
 
   const inLineup = new Set(LINEUP.map(l => l.slug));
-  $('#cats').innerHTML = '<h2 class="row-title">전체 작업 <span class="mono">BY CATEGORY</span></h2>' + cats.map(c => {
+  $('#cats').innerHTML = '<h2 class="row-title" data-edit="cats:title">전체 작업 <span class="mono">BY CATEGORY</span></h2>' + cats.map(c => {
     const rest = c.cards.filter(it => !inLineup.has(it.slug));
     return rest.length ? `<section class="cat" id="${c.id}">
-      <div class="cat-head"><span class="mono">${c.num}</span><h2>${c.name}</h2></div><p class="cat-desc">${c.desc}</p>
-      <div class="tiles">${rest.map(it => `<a class="tile" href="#p/${it.slug}" style="--tint:${it.tint}">${statusHTML(it.status)}<h3>${it.title}</h3><p>${it.desc}</p></a>`).join('')}</div>
+      <div class="cat-head" data-edit="cat:${c.id}:head"><span class="mono">${c.num}</span><h2>${c.name}</h2></div>
+      <p class="cat-desc" data-edit="cat:${c.id}:desc">${c.desc}</p>
+      <div class="tiles">${rest.map(it => `<a class="tile" href="#p/${it.slug}" data-edit="card:${it.slug}">
+        <div class="tile-pst">${posterHTML(it)}</div><p class="tile-desc">${it.desc}</p></a>`).join('')}</div>
     </section>` : '';
   }).join('');
   $('#topnav').innerHTML += cats.map(c => `<a href="#${c.id}">${c.name}</a>`).join('');
 
   document.querySelectorAll('.poster').forEach(p => ['mouseenter', 'focus'].forEach(e => p.addEventListener(e, () => billboard(p.dataset.slug))));
   billboard(LINEUP[0].slug);
+  applyLayout();
   route();
 }
 
@@ -290,8 +404,9 @@ function stageHTML(it) {
   const iv = it.intro || {};
   if (iv.video) return `<video src="${iv.video}" poster="${iv.poster || ''}" autoplay muted loop playsinline></video><button class="m-sound">🔇 소리 켜기</button>`;
   if (iv.slides) return iv.slides.map((s, i) => `<div class="slide${i ? '' : ' on'}" style="background-image:url('${s}')"></div>`).join('');
-  return `<div class="title-card" style="background:radial-gradient(120% 120% at 85% 0%, ${it.tint}, #000 65%)">
+  return `<div class="title-card" style="--t1:${it.tint};background:radial-gradient(120% 120% at 85% 0%, ${it.tint}, #000 65%)">
     <span class="tc-note">임시 — 인트로 영상 제작 예정</span>
+    <svg class="tc-motif" viewBox="0 0 100 100" aria-hidden="true">${motifOf(it)}</svg>
     <div class="tc-big">${[...it.title].map((ch, i) => `<span style="animation-delay:${i * 70}ms">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('')}</div>
     <p class="tc-hook">${it.sub || it.cat}</p></div>`;
 }
@@ -357,6 +472,132 @@ $('#modal').addEventListener('click', e => {
   const a = e.target.closest('.m-body a[href^="#"]');   // 상세 본문 안의 #링크는 창 안에서 이동
   if (a) { e.preventDefault(); $('#m-body').querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' }); }
 });
+
+// ── 편집자 모드 (Ctrl+E) ─────────────────────────────────────────
+// 객체(data-edit)마다 {x, y, s}를 저장해 CSS translate·scale로 덧입힌다(원래 배치·마우스 올림 효과는 그대로 둠).
+// 포스터 안 부품은 포스터 폭 기준 단위(cqw), 나머지는 px.
+// 저장: 이 브라우저(localStorage) 자동 저장 → '파일로 저장'한 layout.json을 저장소에 올리면 모두에게 적용.
+const LKEY = 'pp-layout';
+let layout = {}, editing = false, sel = null;
+const hist = [];
+async function loadLayout() {
+  const local = localStorage.getItem(LKEY);
+  if (local) { layout = JSON.parse(local); return; }
+  try { layout = await (await fetch('layout.json', { cache: 'no-store' })).json(); } catch { layout = {}; }
+}
+const boxOf = el => el.parentElement.closest('[data-edit-box]');
+const unitOf = el => boxOf(el) ? 'cqw' : 'px';
+const get = k => ({ x: 0, y: 0, s: 1, ...layout[k] });
+const r1 = v => Math.round(v * 10) / 10;
+function applyLayout() {
+  document.querySelectorAll('[data-edit]').forEach(el => {
+    const v = layout[el.dataset.edit], u = unitOf(el);
+    el.style.translate = v ? `${v.x}${u} ${v.y}${u}` : '';
+    el.style.scale = v && v.s !== 1 ? v.s : '';
+  });
+}
+function setL(k, v) {
+  v = { x: r1(v.x), y: r1(v.y), s: Math.max(.1, Math.round(v.s * 100) / 100) };
+  if (!v.x && !v.y && v.s === 1) delete layout[k]; else layout[k] = v;
+  localStorage.setItem(LKEY, JSON.stringify(layout));
+  applyLayout(); syncPanel();
+}
+const snap = () => { hist.push(JSON.stringify(layout)); if (hist.length > 200) hist.shift(); };
+function undo() { if (!hist.length) return; layout = JSON.parse(hist.pop()); localStorage.setItem(LKEY, JSON.stringify(layout)); applyLayout(); syncPanel(); }
+// 화면에서 움직인 px → 저장 단위. 부모가 커져 있으면 그만큼 나눈다.
+function pxTo(el, px) {
+  const box = boxOf(el);
+  if (box) return px / box.getBoundingClientRect().width * 100;
+  const p = el.parentElement; return px / ((p.getBoundingClientRect().width / p.offsetWidth) || 1);
+}
+
+const PART = { bg: '배경 그림', motif: '그림', num: '번호', badge: '상태 표시', title: '제목', sub: '부제' };
+const BB = { cat: '분류', title: '제목', sub: '부제', hook: '소개 문장', play: '인트로 보기 버튼' };
+function label(k) {
+  const [a, b, c] = k.split(':'), t = s => items[s]?.title || s;
+  if (a === 'p') return `${t(b)} 포스터 · ${PART[c] || c}`;
+  if (a === 'card') return `${t(b)} 카드 전체`;
+  if (a === 'bb') return `위 큰 화면 · ${BB[b] || b}`;
+  if (a === 'lineup') return '라인업 줄 전체';
+  if (a === 'cat') return `${document.querySelector('#' + b + ' h2')?.textContent || b} · ${c === 'head' ? '카테고리 제목' : '카테고리 설명'}`;
+  if (a === 'cats') return '전체 작업 제목';
+  return k;
+}
+function select(el) { sel = el; syncPanel(); }
+function syncPanel() {
+  const on = !!sel, v = on ? get(sel.dataset.edit) : null;
+  $('#ed-name').textContent = on ? label(sel.dataset.edit) : '바꿀 객체를 누르세요';
+  $('#ed-label').textContent = on ? label(sel.dataset.edit) : '';
+  for (const id of ['#ed-x', '#ed-y', '#ed-s']) $(id).disabled = !on;
+  if (on && document.activeElement?.tagName !== 'INPUT') { $('#ed-x').value = v.x; $('#ed-y').value = v.y; $('#ed-s').value = Math.round(v.s * 100); }
+  $('#ed-unit').textContent = on ? (unitOf(sel) === 'cqw' ? '(포스터 폭의 %)' : '(px)') : '';
+}
+function toggleEdit() {
+  editing = !editing;
+  document.body.classList.toggle('editing', editing);
+  $('#ed-panel').hidden = !editing;
+  select(null);
+  if (editing) requestAnimationFrame(frame);
+}
+function frame() {   // 선택 테두리를 객체 위치에 맞춤
+  const box = $('#ed-box');
+  if (!editing) { box.style.display = 'none'; return; }
+  if (sel && sel.isConnected) {
+    const r = sel.getBoundingClientRect();
+    Object.assign(box.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  } else box.style.display = 'none';
+  requestAnimationFrame(frame);
+}
+function drag(e, onMove) {   // 누른 채 움직이는 동안 onMove(dx, dy). 안 움직였으면 기록을 되돌림
+  const sx = e.clientX, sy = e.clientY; let moved = false; snap();
+  const mv = ev => { moved = true; onMove(ev.clientX - sx, ev.clientY - sy); };
+  addEventListener('pointermove', mv);
+  addEventListener('pointerup', () => { removeEventListener('pointermove', mv); if (!moved) hist.pop(); }, { once: true });
+}
+document.addEventListener('pointerdown', e => {
+  if (!editing || e.button !== 0 || e.target.closest('#ed-panel')) return;
+  e.preventDefault();
+  if (e.target.id === 'ed-h' && sel) {   // 크기: 노란 점을 끈 만큼 키우거나 줄임
+    const k = sel.dataset.edit, v0 = get(k), r = sel.getBoundingClientRect(), base = (r.width + r.height) / 2;
+    return drag(e, (dx, dy) => setL(k, { ...v0, s: v0.s * (1 + (dx + dy) / base) }));
+  }
+  const el = e.target.closest('[data-edit]');
+  select(el);
+  if (!el) return;
+  const k = el.dataset.edit, v0 = get(k);
+  drag(e, (dx, dy) => setL(k, { ...v0, x: v0.x + pxTo(el, dx), y: v0.y + pxTo(el, dy) }));
+}, true);
+document.addEventListener('click', e => {   // 편집 중에는 링크·창 열기를 막음
+  if (editing && !e.target.closest('#ed-panel')) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyE') { e.preventDefault(); toggleEdit(); return; }   // 한글 입력 상태에서도 되게 code로 봄
+  if (!editing || e.target.tagName === 'INPUT') return;
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); undo(); return; }
+  if (e.key === 'Escape') return select(null);
+  if (!sel) return;
+  const k = sel.dataset.edit, v = get(k), st = e.shiftKey ? 10 : 1;
+  const d = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+  if (d) { e.preventDefault(); snap(); setL(k, { ...v, x: v.x + pxTo(sel, d[0]), y: v.y + pxTo(sel, d[1]) }); }
+  else if (e.key === '+' || e.key === '=') { snap(); setL(k, { ...v, s: v.s + .05 }); }
+  else if (e.key === '-') { snap(); setL(k, { ...v, s: v.s - .05 }); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); snap(); setL(k, { x: 0, y: 0, s: 1 }); }
+});
+for (const id of ['#ed-x', '#ed-y', '#ed-s']) $(id).addEventListener('change', () => {
+  if (!sel) return; snap();
+  setL(sel.dataset.edit, { x: +$('#ed-x').value || 0, y: +$('#ed-y').value || 0, s: (+$('#ed-s').value || 100) / 100 });
+});
+$('#ed-parent').onclick = () => { const p = sel?.parentElement.closest('[data-edit]'); if (p) select(p); };
+$('#ed-reset').onclick = () => { if (sel) { snap(); setL(sel.dataset.edit, { x: 0, y: 0, s: 1 }); } };
+$('#ed-undo').onclick = undo;
+$('#ed-fold').onclick = () => { const m = $('#ed-panel').classList.toggle('mini'); $('#ed-fold').textContent = m ? '펴기' : '접기'; };
+$('#ed-resetall').onclick = () => { if (confirm('모든 객체를 원래 크기·위치로 되돌릴까요?')) { snap(); layout = {}; localStorage.setItem(LKEY, '{}'); applyLayout(); syncPanel(); } };
+$('#ed-repo').onclick = () => { if (confirm('이 브라우저에서 바꾼 내용을 지우고, 저장소에 올라간 layout.json 기준으로 다시 불러올까요?')) { localStorage.removeItem(LKEY); location.reload(); } };
+$('#ed-save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(layout, null, 1)], { type: 'application/json' }));
+  a.download = 'layout.json'; a.click();
+};
 
 load();
 </script>

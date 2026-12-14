@@ -17,7 +17,7 @@ const shot = async name => { const r = await cdp('Page.captureScreenshot', { for
 const hover = async sel => { const b = await ev(`(()=>{const r=document.querySelector('${sel}').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`); await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: b[0], y: b[1] }); };
 await cdp('Runtime.enable'); await cdp('Page.enable');
 await cdp('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: 1, mobile: W < 800 });
-await cdp('Page.navigate', { url: process.env.URL || 'https://rlaalswo4942.github.io/portfolio-preview/' }); await sleep(2500);
+await cdp('Page.navigate', { url: process.env.URL || 'https://rlaalswo4942.github.io/portfolio-preview/' }); for (let i = 0; i < 60 && !(await ev(`document.querySelectorAll('.pst').length`)); i++) await sleep(250); await sleep(800);
 await shot('1-first');
 await hover('.poster:nth-child(3)'); await sleep(900); await shot('2-hover-escape');
 await hover('.poster:nth-child(2)'); await sleep(900); await shot('3-hover-bbibot');
