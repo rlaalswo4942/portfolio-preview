@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[개편 시안] 김민재 · MinJae Kim</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --bg: #0b0b0c; --panel: #151517; --ink: #f4f4f5; --text-2: #b4b4ba; --text-3: #7c7c84;
+  --line: rgba(255,255,255,.12); --ease: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+.preview-flag { position: fixed; right: 12px; bottom: 12px; z-index: 50; font-size: .75rem; background: #ffd400; color: #111; padding: .35rem .6rem; border-radius: 4px; font-weight: 700; }
+
+/* 상단 바 */
+.top { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 2rem; padding: 1rem 4vw; background: linear-gradient(#0b0b0cee, #0b0b0c00); }
+.top b { font-size: 1.3rem; letter-spacing: .05em; }
+.top nav { display: flex; gap: 1.2rem; font-size: .9rem; color: var(--text-2); overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.top nav a { text-decoration: none; } .top nav a:hover { color: var(--ink); }
+
+/* 빌보드: 마우스를 올린 작품이 배경·글로 바뀐다 */
+.billboard { position: relative; min-height: 50vh; padding: 15vh 4vw 0; overflow: hidden; }
+.bb-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s var(--ease); }
+.bb-bg.on { opacity: 1; }
+.billboard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0b0b0c 8%, #0b0b0ccc 38%, #0b0b0c22 75%), linear-gradient(0deg, #0b0b0c 2%, #0b0b0c00 45%); }
+.bb-text { position: relative; z-index: 1; max-width: 34rem; }
+.bb-text > * { transition: opacity .35s, transform .35s var(--ease); }
+.bb-text.swap > * { opacity: 0; transform: translateY(8px); }
+.eyebrow { font-size: .8rem; letter-spacing: .14em; color: var(--text-2); text-transform: uppercase; }
+.bb-title { font-size: clamp(2.4rem, 6vw, 4.6rem); font-weight: 800; line-height: 1.05; margin: .5rem 0 .3rem; letter-spacing: -.02em; }
+.bb-sub { font-size: 1.15rem; color: var(--text-2); font-weight: 600; }
+.bb-hook { font-size: 1.1rem; line-height: 1.6; margin: 1rem 0 1.4rem; }
+.btn { display: inline-flex; gap: .5rem; align-items: center; padding: .75rem 1.4rem; border-radius: 6px; background: #fff; color: #111; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; font: inherit; }
+.btn:hover { background: #ddd; }
+
+.status { display: inline-block; font-size: .72rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; vertical-align: middle; }
+.status.filled { background: #fff; color: #111; }
+.status.outline { border: 1px solid #fff; }
+.status.muted { background: #ffffff26; color: var(--text-2); }
+.status.faint { color: var(--text-3); border: 1px dashed var(--text-3); }
+
+/* 1차 라인업: 세로로 긴 포스터 5장 */
+.lineup-wrap { position: relative; z-index: 2; margin-top: -6vh; padding: 0 4vw; }
+.row-title { font-size: 1.25rem; font-weight: 800; margin-bottom: .9rem; }
+.row-title .mono { font-size: .75rem; color: var(--text-3); margin-left: .5rem; font-weight: 400; }
+.lineup { display: grid; grid-template-columns: repeat(5, minmax(0, 15rem)); justify-content: start; gap: 1.1rem; padding: 1.4rem 0 2rem; }
+.poster { position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; text-decoration: none; background: #222; outline: none;
+  transition: transform .35s var(--ease), opacity .35s, box-shadow .35s, filter .35s; box-shadow: 0 6px 20px #0008; }
+.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.poster .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4.2rem; font-weight: 900; color: #ffffff1f; letter-spacing: -.05em; line-height: 1.05; text-align: center; word-break: keep-all; padding: 0 .5rem; }
+.poster .shade { position: absolute; inset: 0; background: linear-gradient(0deg, #000d 5%, #0000 55%); }
+.poster .num { position: absolute; top: .7rem; left: .8rem; font-size: .75rem; letter-spacing: .1em; color: #fffc; }
+.poster .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 1rem; }
+.poster h3 { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+.poster .sub { font-size: .85rem; color: var(--text-2); margin-top: .2rem; }
+.poster .cta { font-size: .8rem; font-weight: 700; margin-top: .7rem; opacity: 0; transform: translateY(6px); transition: .3s var(--ease); }
+@media (hover: hover) {
+  .lineup:hover .poster:not(:hover) { opacity: .45; filter: saturate(.6); transform: scale(.97); }
+  .poster:hover, .poster:focus-visible { transform: scale(1.09) translateY(-6px); box-shadow: 0 0 0 2px #fff, 0 22px 50px #000c; z-index: 3; }
+  .poster:hover img { transform: scale(1.05); }
+  .poster:hover .cta, .poster:focus-visible .cta { opacity: 1; transform: none; }
+}
+.poster:focus-visible { box-shadow: 0 0 0 3px #fff; }
+
+/* 하단: 카테고리별 나머지 */
+.cats { padding: 1rem 4vw 5rem; }
+.cat { margin-top: 3rem; }
+.cat-head { display: flex; align-items: baseline; gap: .7rem; }
+.cat-head .mono { color: var(--text-3); font-size: .8rem; }
+.cat-head h2 { font-size: 1.3rem; font-weight: 800; }
+.cat-desc { color: var(--text-2); font-size: .92rem; margin: .3rem 0 1rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
+.tile { display: block; position: relative; padding: 1.1rem 1.1rem 1rem; min-height: 132px; border-radius: 8px; background: var(--panel); text-decoration: none; border: 1px solid var(--line); overflow: hidden;
+  transition: transform .3s var(--ease), border-color .3s, background .3s, opacity .3s; }
+.tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--tint, #fff); opacity: .8; }
+.tile h3 { font-size: 1.02rem; font-weight: 700; margin: .55rem 0 .35rem; line-height: 1.35; }
+.tile p { font-size: .85rem; color: var(--text-2); line-height: 1.5; }
+@media (hover: hover) {
+  .tiles:hover .tile:not(:hover) { opacity: .6; }
+  .tile:hover, .tile:focus-visible { transform: scale(1.04); border-color: #fff; background: #1d1d20; z-index: 2; }
+}
+
+/* 상세 창 (모달) */
+#modal { position: fixed; inset: 0; z-index: 40; overflow-y: auto; }
+#modal[hidden] { display: none; }
+.m-backdrop { position: fixed; inset: 0; background: #000b; backdrop-filter: blur(3px); animation: fade .3s; }
+.m-panel { position: relative; width: min(1000px, 94vw); margin: 4vh auto; background: var(--panel); border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px #000; }
+.m-close { position: absolute; top: .8rem; right: .8rem; z-index: 5; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0; background: #000a; color: #fff; font-size: 1.1rem; cursor: pointer; }
+.m-stage { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+.m-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.m-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, var(--panel) 0%, #0000 40%); }
+.m-sound { position: absolute; right: 1rem; bottom: 1rem; z-index: 3; border: 1px solid #fff8; background: #0008; color: #fff; padding: .4rem .8rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .8rem; }
+.slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s; }
+.slide.on { opacity: 1; animation: kenburns 4.2s linear forwards; }
+@keyframes kenburns { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.14) translate(-2%, -1.5%); } }
+.title-card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 8%; }
+.title-card .tc-big { font-size: clamp(2.5rem, 8vw, 5.5rem); font-weight: 900; letter-spacing: -.03em; }
+.title-card .tc-big span { display: inline-block; opacity: 0; transform: translateY(40%); animation: rise .6s var(--ease) forwards; }
+.title-card .tc-hook { font-size: 1.1rem; color: #fffd; margin-top: .6rem; opacity: 0; animation: fade .8s 1s forwards; }
+.title-card .tc-note { position: absolute; top: 1rem; left: 1rem; font-size: .72rem; color: #111; background: #ffd400; padding: .2rem .5rem; border-radius: 3px; font-weight: 700; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.m-head { position: relative; z-index: 2; padding: 0 2.5rem; margin-top: -4.5rem; }
+.m-head h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -.02em; }
+.m-tags { font-size: .85rem; color: var(--text-2); margin-bottom: .4rem; }
+.m-hook { font-size: 1.12rem; line-height: 1.65; margin: .8rem 0; }
+.m-links { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .4rem; }
+.m-links a { font-size: .85rem; font-weight: 700; padding: .5rem .9rem; border-radius: 6px; background: #fff; color: #111; text-decoration: none; }
+.m-links a.ghost { background: #ffffff1a; color: #fff; }
+
+/* 상세 페이지 본문을 그대로 가져와 어두운 색으로만 다시 입힘 */
+.m-body { padding: 1rem 2.5rem 3rem; color: var(--text-2); line-height: 1.7; }
+.m-body .d-block { margin-top: 2rem; }
+.m-body h2 { font-size: 1.1rem; color: var(--ink); margin-bottom: .8rem; }
+.m-body h3 { font-size: .8rem; color: var(--text-3); margin-bottom: .35rem; }
+.m-body strong { color: var(--ink); }
+.m-body .quad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; }
+.m-body .quad-grid > div { background: #ffffff0d; border-radius: 8px; padding: 1rem 1.1rem; }
+.m-body .quad-grid p { color: var(--ink); font-weight: 500; }
+.m-body .room-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .8rem; }
+.m-body figure { margin: 0; }
+.m-body img, .m-body video { width: 100%; height: auto; display: block; border-radius: 6px; }
+.m-body figcaption, .m-body .media-note { font-size: .8rem; color: var(--text-3); margin-top: .4rem; }
+.m-body .demo-videos { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: start; }
+.m-body .demo-videos .portrait video { width: 220px; }
+.m-body details { border-top: 1px solid var(--line); padding: .9rem 0; margin-top: 0; }
+.m-body details:first-of-type { margin-top: 2rem; }
+.m-body summary { cursor: pointer; color: var(--ink); font-weight: 700; }
+.m-body details[open] summary { margin-bottom: .7rem; }
+.m-body ul { padding-left: 1.2rem; } .m-body li { margin: .35rem 0; }
+.m-body dt { color: var(--ink); font-weight: 700; margin-top: .6rem; } .m-body dd { margin: 0; }
+.m-body .role-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
+.m-body .role-tags span { font-size: .8rem; padding: .2rem .6rem; border: 1px solid var(--line); border-radius: 999px; }
+.m-body .stack-line, .m-body .role-caption { font-size: .85rem; }
+.m-body .placeholder { color: var(--text-3); font-style: italic; }
+
+@media (max-width: 760px) {
+  .billboard { min-height: 52vh; padding-top: 16vh; }
+  .lineup { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .poster { flex: 0 0 44vw; scroll-snap-align: start; }
+  .poster .cta { opacity: 1; transform: none; }
+  .m-head, .m-body { padding-left: 1.2rem; padding-right: 1.2rem; }
+  .m-head { margin-top: .8rem; }
+  .m-body .quad-grid, .m-body .demo-videos { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .title-card .tc-big span, .title-card .tc-hook { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <b>MK</b>
+  <nav id="topnav"><a href="#lineup">라인업</a></nav>
+</header>
+
+<section class="billboard" aria-live="polite">
+  <div class="bb-bg"></div><div class="bb-bg"></div>
+  <div class="bb-text">
+    <p class="eyebrow" id="bb-cat"></p>
+    <h1 class="bb-title" id="bb-title"></h1>
+    <p class="bb-sub" id="bb-sub"></p>
+    <p class="bb-hook" id="bb-hook"></p>
+    <a class="btn" id="bb-play" href="#">▶ 인트로 보기</a>
+  </div>
+</section>
+
+<section class="lineup-wrap" id="lineup">
+  <h2 class="row-title">1차 라인업 <span class="mono">LINEUP · 5</span></h2>
+  <div class="lineup" id="lineup-row"></div>
+</section>
+
+<main class="cats" id="cats"></main>
+
+<div id="modal" hidden>
+  <div class="m-backdrop"></div>
+  <article class="m-panel" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <button class="m-close" aria-label="닫기">✕</button>
+    <div class="m-stage" id="m-stage"></div>
+    <div class="m-head">
+      <p class="m-tags" id="m-tags"></p>
+      <h2 id="m-title"></h2>
+      <p class="m-hook" id="m-hook"></p>
+      <div class="m-links" id="m-links"></div>
+    </div>
+    <div class="m-body" id="m-body"></div>
+  </article>
+</div>
+
+<p class="preview-flag">개편 시안 · 임시 사이트</p>
+
+<script>
+// 내용·사진·영상은 지금 운영 중인 포폴 사이트에서 그대로 불러온다(같은 내용을 두 곳에 두지 않기 위해).
+const BASE = 'https://rlaalswo4942.github.io/portfolio-site/';
+// 1차 라인업. 순서·구성은 이 배열만 바꾸면 된다.
+// intro: video(실제 영상) / slides(사진을 천천히 넘김) / 없으면 제목 애니메이션(영상 제작 전 임시)
+const LINEUP = [
+  { slug: 'pia', title: 'Pia', sub: '음성 어시스턴트', poster: BASE + 'assets/img/pia/01-live.webp', tint: '#2048ff',
+    intro: { video: BASE + 'assets/video/pia/hud-demo.mp4', poster: BASE + 'assets/video/pia/hud-demo-poster.webp' } },
+  { slug: 'bbibot', title: '삐봇', sub: '바탕화면 정리 캐릭터', tint: '#ff7a00' },
+  { slug: 'escape-room', title: '잃어버린 조각', sub: '3D 방탈출', poster: BASE + 'assets/img/escape-room/s01.webp', tint: '#a8743a',
+    intro: { slides: [1, 2, 3, 4, 5].map(n => `${BASE}assets/img/escape-room/s0${n}.webp`) } },
+  { slug: 'study-frame', title: '스터디 프레임', sub: '학습 사이트 엔진', poster: 'study-frame.png', tint: '#2f8f68',
+    intro: { slides: ['study-frame.png'] } },
+  { slug: 'eye-mouse', title: '시선 마우스', sub: '눈으로 쓰는 마우스', tint: '#7b3aff' },
+];
+const TINTS = ['#2048ff', '#e0445a', '#ff7a00', '#2f8f68', '#7b3aff', '#00a3c4', '#c4a000', '#8a8a8a', '#d94fa8', '#ff7a00'];
+const $ = s => document.querySelector(s);
+const items = {};   // slug → {title, sub, cat, status:[cls, text], desc, tint, poster, intro}
+
+async function getDoc(url) { return new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html'); }
+
+// 지금 index.html의 카테고리·카드를 그대로 읽어 온다(내용을 두 번 적지 않기 위해).
+async function load() {
+  const doc = await getDoc(BASE + 'index.html');
+  const cats = [...doc.querySelectorAll('section.category')].map((sec, i) => ({
+    id: sec.id, num: sec.querySelector('.cat-num').textContent, name: sec.querySelector('h2').textContent,
+    desc: sec.querySelector('.cat-desc')?.textContent || '', tint: TINTS[i % TINTS.length],
+    cards: [...sec.querySelectorAll('a.card')].map(a => {
+      const st = a.querySelector('.status');
+      const it = { slug: a.getAttribute('href').match(/projects\/(.+)\.html/)[1], title: a.querySelector('.card-title').textContent,
+        desc: a.querySelector('.card-desc').textContent, status: [st.classList[1], st.textContent], cat: sec.querySelector('h2').textContent, tint: TINTS[i % TINTS.length] };
+      items[it.slug] = it;
+      return it;
+    }),
+  }));
+  LINEUP.forEach(l => Object.assign(items[l.slug], l));
+  render(cats);
+}
+
+const statusHTML = s => `<span class="status ${s[0]}">${s[1]}</span>`;
+const artBG = it => it.poster ? `url("${it.poster}")` : `radial-gradient(120% 90% at 80% 10%, ${it.tint}, #0b0b0c 70%)`;
+
+function render(cats) {
+  $('#lineup-row').innerHTML = LINEUP.map((l, i) => { const it = items[l.slug]; return `
+    <a class="poster" href="#p/${it.slug}" data-slug="${it.slug}" style="background:${it.poster ? '#222' : artBG(it)}">
+      ${it.poster ? `<img src="${it.poster}" alt="" loading="lazy">` : `<div class="art">${it.title}</div>`}
+      <div class="shade"></div>
+      <span class="num mono">LINEUP ${String(i + 1).padStart(2, '0')}</span>
+      <div class="meta">${statusHTML(it.status)}<h3>${it.title}</h3><p class="sub">${it.sub}</p><p class="cta">▶ 눌러서 인트로 보기</p></div>
+    </a>`; }).join('');
+
+  const inLineup = new Set(LINEUP.map(l => l.slug));
+  $('#cats').innerHTML = '<h2 class="row-title">전체 작업 <span class="mono">BY CATEGORY</span></h2>' + cats.map(c => {
+    const rest = c.cards.filter(it => !inLineup.has(it.slug));
+    return rest.length ? `<section class="cat" id="${c.id}">
+      <div class="cat-head"><span class="mono">${c.num}</span><h2>${c.name}</h2></div><p class="cat-desc">${c.desc}</p>
+      <div class="tiles">${rest.map(it => `<a class="tile" href="#p/${it.slug}" style="--tint:${it.tint}">${statusHTML(it.status)}<h3>${it.title}</h3><p>${it.desc}</p></a>`).join('')}</div>
+    </section>` : '';
+  }).join('');
+  $('#topnav').innerHTML += cats.map(c => `<a href="#${c.id}">${c.name}</a>`).join('');
+
+  document.querySelectorAll('.poster').forEach(p => ['mouseenter', 'focus'].forEach(e => p.addEventListener(e, () => billboard(p.dataset.slug))));
+  billboard(LINEUP[0].slug);
+  route();
+}
+
+// 빌보드: 마우스를 올린(아직 누르기 전인) 작품을 위쪽 큰 화면에 미리 보여 준다.
+let bbSlug, bbLayer = 0;
+function billboard(slug) {
+  if (slug === bbSlug) return; bbSlug = slug;
+  const it = items[slug], layers = document.querySelectorAll('.bb-bg'), text = $('.bb-text');
+  bbLayer ^= 1; layers[bbLayer].style.backgroundImage = artBG(it);
+  layers[bbLayer].classList.add('on'); layers[bbLayer ^ 1].classList.remove('on');
+  text.classList.add('swap');
+  setTimeout(() => {
+    $('#bb-cat').textContent = it.cat; $('#bb-title').textContent = it.title; $('#bb-sub').innerHTML = `${it.sub} &nbsp;${statusHTML(it.status)}`;
+    $('#bb-hook').textContent = it.desc; $('#bb-play').href = `#p/${slug}`;
+    text.classList.remove('swap');
+  }, 180);
+}
+
+// 상세 창: #p/<slug> 주소로 열리므로 링크 공유·뒤로 가기가 된다.
+let fromCard = null, pushed = false, slideTimer;
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#p/"]');
+  if (a) { fromCard = a.closest('.poster, .tile') || a; pushed = true; }
+});
+addEventListener('hashchange', route);
+function route() { const m = location.hash.match(/^#p\/([\w-]+)$/); m && items[m[1]] ? openModal(m[1]) : closeModal(true); }
+
+function stageHTML(it) {
+  const iv = it.intro || {};
+  if (iv.video) return `<video src="${iv.video}" poster="${iv.poster || ''}" autoplay muted loop playsinline></video><button class="m-sound">🔇 소리 켜기</button>`;
+  if (iv.slides) return iv.slides.map((s, i) => `<div class="slide${i ? '' : ' on'}" style="background-image:url('${s}')"></div>`).join('');
+  return `<div class="title-card" style="background:radial-gradient(120% 120% at 85% 0%, ${it.tint}, #000 65%)">
+    <span class="tc-note">임시 — 인트로 영상 제작 예정</span>
+    <div class="tc-big">${[...it.title].map((ch, i) => `<span style="animation-delay:${i * 70}ms">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('')}</div>
+    <p class="tc-hook">${it.sub || it.cat}</p></div>`;
+}
+
+async function openModal(slug) {
+  const it = items[slug], modal = $('#modal'), panel = $('.m-panel');
+  const wasOpen = !modal.hidden;
+  modal.hidden = false; document.body.style.overflow = 'hidden'; modal.scrollTop = 0;
+  $('#m-stage').innerHTML = stageHTML(it);
+  $('#m-tags').innerHTML = `${it.cat} · ${statusHTML(it.status)}`;
+  $('#m-title').textContent = it.title + (it.sub ? ` — ${it.sub}` : '');
+  $('#m-hook').textContent = it.desc;
+  $('#m-links').innerHTML = `<a class="ghost" href="${BASE}projects/${slug}.html" target="_blank">전체 페이지로 보기 ↗</a>`;
+  $('#m-body').innerHTML = '<p>불러오는 중…</p>';
+  startSlides();
+  $('.m-close').focus({ preventScroll: true });
+
+  // 카드가 그 자리에서 커지며 창이 되는 움직임
+  if (!wasOpen && fromCard && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const c = fromCard.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    panel.style.transformOrigin = '50% 0';   // 창 윗변 가운데를 카드 윗변 가운데에 맞춘 뒤 키운다
+    panel.animate([
+      { transform: `translate(${c.left + c.width / 2 - (p.left + p.width / 2)}px, ${c.top - p.top}px) scale(${c.width / p.width})`, opacity: .4, borderRadius: '24px' },
+      { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+
+  // 본문은 지금 상세 페이지(projects/<slug>.html)를 그대로 읽어 와 넣는다.
+  const url = new URL(`projects/${slug}.html`, BASE);
+  const doc = await getDoc(url);
+  if (location.hash !== `#p/${slug}`) return;
+  const wrap = doc.querySelector('.wrap');
+  const links = wrap.querySelectorAll('.detail-links a:not([href^="#"])');
+  links.forEach(a => { a.target = '_blank'; $('#m-links').prepend(a); });
+  const hook = wrap.querySelector('.hook'); if (hook) $('#m-hook').innerHTML = hook.innerHTML;
+  wrap.querySelectorAll('.detail-head, .hook').forEach(el => el.remove());
+  wrap.querySelectorAll('[src],[href],[poster]').forEach(el => ['src', 'href', 'poster'].forEach(k => {
+    const v = el.getAttribute(k); if (v && !v.startsWith('#')) el.setAttribute(k, new URL(v, url).href);
+  }));
+  $('#m-body').replaceChildren(...wrap.childNodes);
+}
+
+function startSlides() {
+  clearInterval(slideTimer);
+  const slides = document.querySelectorAll('.slide');
+  if (slides.length < 2) return;
+  let i = 0;
+  slideTimer = setInterval(() => { slides[i].classList.remove('on'); i = (i + 1) % slides.length; slides[i].classList.add('on'); }, 3600);
+}
+
+function closeModal(fromRoute) {
+  const modal = $('#modal'); if (modal.hidden) return;
+  if (!fromRoute) { if (pushed) { pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname); route(); } return; }
+  clearInterval(slideTimer); $('#m-stage').innerHTML = '';
+  modal.hidden = true; document.body.style.overflow = ''; fromCard?.focus({ preventScroll: true }); fromCard = null;
+}
+
+$('.m-close').onclick = () => closeModal();
+$('.m-backdrop').onclick = () => closeModal();
+addEventListener('keydown', e => e.key === 'Escape' && closeModal());
+$('#modal').addEventListener('click', e => {
+  const snd = e.target.closest('.m-sound');
+  if (snd) { const v = $('#m-stage video'); v.muted = !v.muted; snd.textContent = v.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; }
+  const a = e.target.closest('.m-body a[href^="#"]');   // 상세 본문 안의 #링크는 창 안에서 이동
+  if (a) { e.preventDefault(); $('#m-body').querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' }); }
+});
+
+load();
+</script>
+</body>
+</html>
