@@ -1,33 +1,36 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<!-- 보조 뇌 포스터: 2026-12-14 portfolio-preview 작업에서 실제로 나온 check·log 출력(경로만 줄임) -->
+<!-- 보조 뇌 포스터 = 뇌 모형 렌더(brain_model, 엔진 신호 색, 공모전 영상 시험 프레임 f0380)
+     + 2026-12-14 portfolio-preview 작업에서 실제로 나온 보조 뇌 check·log 출력(경로·인자만 줄임) -->
 <style>
-  html, body { margin: 0; width: 800px; height: 1200px; background: #07090d; overflow: hidden; }
+  html, body { margin: 0; width: 800px; height: 1200px; overflow: hidden; }
   body { font-family: "Cascadia Mono", "D2Coding", Consolas, "Malgun Gothic", monospace; color: #c9d1d9;
-    background: radial-gradient(120% 70% at 85% 0%, #1b3a5c 0%, #0b1220 45%, #07090d 75%); }
-  .win { position: absolute; left: 34px; right: 34px; top: 120px; border-radius: 14px; overflow: hidden;
-    background: #0d1117f2; box-shadow: 0 20px 60px #000c, 0 0 0 1px #30363d; }
-  .bar { display: flex; align-items: center; gap: 9px; padding: 14px 18px; background: #161b22; border-bottom: 1px solid #30363d;
-    font: 600 19px "Malgun Gothic", sans-serif; color: #8b949e; }
-  .dot { width: 13px; height: 13px; border-radius: 50%; }
-  pre { margin: 0; padding: 22px 24px 28px; font-size: 24px; line-height: 1.62; font-family: inherit; white-space: pre-wrap; word-break: keep-all; }
+    background: linear-gradient(180deg, #2d3746 0%, #1c2430 42%, #0a0d13 78%, #07090d 100%); }
+  .brain { position: absolute; left: 60px; top: 24px; width: 680px; height: auto;
+    -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 78%, transparent 100%);
+            mask-image: radial-gradient(50% 50% at 50% 50%, #000 78%, transparent 100%); }
+  .glow { position: absolute; left: 0; right: 0; top: 0; height: 900px;
+    background: radial-gradient(45% 35% at 50% 40%, #3fb95022, transparent 70%); }
+  .win { position: absolute; left: 40px; right: 40px; top: 470px; border-radius: 14px; overflow: hidden;
+    background: #0d1117eb; box-shadow: 0 24px 70px #000d, 0 0 0 1px #3a4250; backdrop-filter: blur(6px); }
+  .bar { display: flex; align-items: center; gap: 9px; padding: 12px 16px; background: #161b22f0; border-bottom: 1px solid #30363d;
+    font: 600 18px "Malgun Gothic", sans-serif; color: #8b949e; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  pre { margin: 0; padding: 18px 22px 22px; font-size: 21px; line-height: 1.58; font-family: inherit; white-space: pre-wrap; word-break: keep-all; }
   .p { color: #3fb950; } .c { color: #e6edf3; } .h { color: #8b949e; } .id { color: #58a6ff; font-weight: 700; }
-  .ok { color: #3fb950; font-weight: 700; } .dim { color: #6e7681; }
-  .res { display: block; margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #12261a; color: #7ee787; font-size: 30px; font-weight: 700; }
+  .ok { color: #3fb950; font-weight: 700; }
+  .res { display: block; margin-top: 8px; padding: 10px 14px; border-radius: 8px; background: #12261a; color: #7ee787; font-size: 27px; font-weight: 700; }
 </style></head><body>
+<img class="brain" src="brain-assist-poster-brain.webp" alt="">
+<div class="glow"></div>
 <div class="win">
   <div class="bar"><span class="dot" style="background:#ff5f56"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span>&nbsp;완료 보고 직전 점검</div>
-<pre><span class="p">$</span> <span class="c">assist.py check --cwd portfolio-preview
-    --changed index.html,AGENTS.md,bbibot.webp
-    --did edit,test,commit</span>
-<span class="h">[보조 뇌 점검 — 사용자 지시가 아니라 점검 목록이다]</span>
-<span class="id">ST8</span> 이번에 바꾼 파일이 커밋 안 된 채 남지 않았는가
-<span class="id">ST1</span> 처음 요구를 다시 읽고 빠짐없이 대조했는가
-<span class="id">ST2</span> 결과물을 실제로 열거나 실행해서 확인했는가
-
+<pre><span class="p">$</span> <span class="c">assist.py check --cwd portfolio-preview</span>
+<span class="h">[보조 뇌 점검 — 점검 목록]</span>
+<span class="id">ST8</span> 바꾼 파일이 커밋 안 된 채 남지 않았는가
+<span class="id">ST1</span> 처음 요구를 빠짐없이 대조했는가
+<span class="id">ST2</span> 결과물을 실제로 열어 확인했는가
 <span class="p">$</span> <span class="c">assist.py log --result "ST8=ok,ST1=ok,ST2=ok"</span>
-<span class="dim">  --evidence "ST2:크롬으로 열어 화면 확인 …"</span>
-<span class="h">logged</span>
 <span class="res">보조뇌: ST8 <span class="ok">✓</span> · ST1 <span class="ok">✓</span> · ST2 <span class="ok">✓</span></span></pre>
 </div>
 </body></html>
