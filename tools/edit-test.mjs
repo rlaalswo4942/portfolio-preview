@@ -1,65 +1,102 @@
-// 편집자 모드 시험(13항목): Ctrl+E(한글 입력 상태 포함) → 제목 끌기 → 크기 점 끌기 → 방향키 → 되돌리기 → 새로고침 후 유지 → 끄면 링크 복귀
+// 편집자 모드 시험: Ctrl+E(한글 입력 상태 포함) · 같은 줄 함께 · 카드 크기 = 칸 크기(겹침 없음·안쪽 비례) · Enter 저장 ·
+// 되돌리기 · 새로고침 유지 · 저장 안 하고 끌 때 물음 · 화면 폭(1440·960·390)이 달라도 같은 비율 · 끄면 링크 복귀
 // 사용: node tools/edit-test.mjs <새 빈 폴더>   (매번 새 폴더 — 브라우저 저장 내용이 남으면 결과가 달라짐, URL=… 로 주소 바꿈)
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-const [out] = process.argv.slice(2), W = 1440, H = 900;
+const [out] = process.argv.slice(2);
+const URL = process.env.URL || 'https://rlaalswo4942.github.io/portfolio-preview/';
 const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  ['--headless=new', '--remote-debugging-port=9335', '--user-data-dir=' + out + '/prof', `--window-size=${W},${H}`, '--hide-scrollbars', 'about:blank']);
+  ['--headless=new', '--remote-debugging-port=9335', '--user-data-dir=' + out + '/prof', '--window-size=1440,900', '--hide-scrollbars', 'about:blank']);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let tabs; for (let i = 0; i < 40 && !tabs; i++) { await sleep(250); try { tabs = await (await fetch('http://127.0.0.1:9335/json')).json(); } catch {} }
 const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);
-let id = 0; const pend = {}; const errors = [];
-ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) pend[d.id]?.(d); if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text); };
+let id = 0, dialogs = 0, fails = 0; const pend = {}, errors = [];
 const cdp = (method, params = {}) => new Promise(r => { const i = ++id; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+ws.onmessage = m => {
+  const d = JSON.parse(m.data); if (d.id) pend[d.id]?.(d);
+  if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
+  if (d.method === 'Page.javascriptDialogOpening') { dialogs++; cdp('Page.handleJavaScriptDialog', { accept: true }); }
+};
 const ev = async expr => (await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result?.result?.value;
 const shot = async name => { const r = await cdp('Page.captureScreenshot', { format: 'png' }); writeFileSync(`${out}/${name}.png`, Buffer.from(r.result.data, 'base64')); };
 const rect = sel => ev(`(()=>{const r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})()`);
 const mouse = (type, x, y) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
-const dragFrom = async (x, y, dx, dy) => { await mouse('mouseMoved', x, y); await mouse('mousePressed', x, y); for (let i = 1; i <= 10; i++) { await mouse('mouseMoved', x + dx * i / 10, y + dy * i / 10); await sleep(16); } await mouse('mouseReleased', x + dx, y + dy); await sleep(150); };
-const key = (code, key, mods = 0, text) => cdp('Input.dispatchKeyEvent', { type: 'keyDown', code, key, modifiers: mods, windowsVirtualKeyCode: { KeyE: 69, KeyZ: 90, ArrowRight: 39 }[code] || 0 }).then(() => cdp('Input.dispatchKeyEvent', { type: 'keyUp', code, key, modifiers: mods }));
-const check = (name, ok, info = '') => console.log(ok ? 'OK  ' : 'FAIL', name, info);
+const dragFrom = async (x, y, dx, dy) => { await mouse('mouseMoved', x, y); await mouse('mousePressed', x, y); for (let i = 1; i <= 10; i++) { await mouse('mouseMoved', x + dx * i / 10, y + dy * i / 10); await sleep(16); } await mouse('mouseReleased', x + dx, y + dy); await sleep(200); };
+const VK = { KeyE: 69, KeyZ: 90, ArrowRight: 39, Enter: 13 };
+const key = async (code, key, mods = 0) => { await cdp('Input.dispatchKeyEvent', { type: 'keyDown', code, key, modifiers: mods, windowsVirtualKeyCode: VK[code] || 0 }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', code, key, modifiers: mods }); await sleep(120); };
+const check = (name, ok, info = '') => { if (!ok) fails++; console.log(ok ? 'OK  ' : 'FAIL', name, info); };
+const L = k => ev(`JSON.stringify(layout[${JSON.stringify(k)}] || null)`).then(JSON.parse);
+const size = async w => { await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: Math.round(w * 0.625), deviceScaleFactor: 1, mobile: w < 800 }); await sleep(500); };
+const waitPage = async () => { for (let i = 0; i < 60 && !(await ev(`document.querySelectorAll('.pst').length`)); i++) await sleep(250); await sleep(800); };
+
 await cdp('Runtime.enable'); await cdp('Page.enable');
-await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
-await cdp('Page.navigate', { url: process.env.URL || 'https://rlaalswo4942.github.io/portfolio-preview/' }); for (let i = 0; i < 60 && !(await ev(`document.querySelectorAll('.pst').length`)); i++) await sleep(250); await sleep(800);
-await shot('e0-posters');
-check('포스터 30개', (await ev(`document.querySelectorAll('.pst').length`)) === 30, await ev(`document.querySelectorAll('.pst').length`));
-// Ctrl+E — 한글 입력 상태처럼 key가 'ㄷ'여도 켜져야 함
-await key('KeyE', 'ㄷ', 2); await sleep(200);
-check('Ctrl+E 켜짐', await ev(`document.body.classList.contains('editing') && !document.querySelector('#ed-panel').hidden`));
+await size(1440);
+await cdp('Page.navigate', { url: URL }); await waitPage();
+check('포스터 30개', (await ev(`document.querySelectorAll('.pst').length`)) === 30);
+
+await key('KeyE', 'ㄷ', 2);
+check('Ctrl+E 켜짐(한글 입력 상태)', await ev(`document.body.classList.contains('editing')`));
+
+// 같은 줄 함께: 시선 마우스 제목을 끌면 라인업 5개 제목이 같이 움직이고, 아래 목록 제목은 그대로
 const t = await rect('[data-edit="p:eye-mouse:title"]');
-await dragFrom(t.x + 20, t.y + t.h / 2, 40, -30);
-const L1 = await ev(`JSON.stringify(layout['p:eye-mouse:title'])`);
-check('제목 끌어 옮김', L1 && JSON.parse(L1).x > 0 && JSON.parse(L1).y < 0, L1);
-check('끌어도 창 안 열림', await ev(`location.hash === '' || location.hash === '#'`), await ev('location.hash'));
-check('패널에 이름', (await ev(`document.querySelector('#ed-name').textContent`)).includes('시선 마우스 포스터 · 제목'));
+await dragFrom(t.x + 20, t.y + t.h / 2, 30, -20);
+const gt = await L('g:lineup:title');
+check('함께: 라인업 제목 묶음에 저장', gt && gt.x > 0 && gt.y < 0, JSON.stringify(gt));
+const tr = await ev(`[...document.querySelectorAll('.lineup [data-group="g:lineup:title"]')].map(e=>e.style.translate)`);
+check('함께: 라인업 제목 5개 같이 이동', tr.length === 5 && tr.every(v => v && v === tr[0]), tr[0]);
+check('함께: 아래 목록 제목은 그대로', (await ev(`document.querySelector('.tiles h3').style.translate`)) === '');
+check('Enter 전에는 저장 안 됨', (await ev(`localStorage.getItem('pp-layout')`)) === null && (await ev(`document.querySelector('#ed-status').textContent`)).includes('저장 안 됨'));
+await key('Enter', 'Enter');
+check('Enter로 저장', (await ev(`localStorage.getItem('pp-layout')`) || '').includes('g:lineup:title'));
+
+// 카드 크기 = 칸 크기: 카드 전체를 골라 노란 점을 끌면 5개가 같이 바뀌고 겹치지 않으며 안쪽 글씨도 같은 비율
+await ev(`document.querySelector('#ed-parent').click()`);
+check('바깥 객체 = 라인업 카드 묶음', (await ev(`document.querySelector('#ed-name').textContent`)).includes('라인업 포스터 5개'));
+const w0 = (await rect('.lineup .poster')).w, f0 = await ev(`parseFloat(getComputedStyle(document.querySelector('.lineup .pst h3')).fontSize)`);
 const h = await rect('#ed-h');
-await dragFrom(h.x + 7, h.y + 7, 30, 30);
-const L2 = JSON.parse(await ev(`JSON.stringify(layout['p:eye-mouse:title'])`));
-check('노란 점으로 크기 키움', L2.s > 1.1, JSON.stringify(L2));
-await key('ArrowRight', 'ArrowRight', 8); await sleep(100);
-const L3 = JSON.parse(await ev(`JSON.stringify(layout['p:eye-mouse:title'])`));
-check('Shift+방향키 이동', L3.x > L2.x, `${L2.x} → ${L3.x}`);
-await shot('e1-editing');
-await key('KeyZ', 'z', 2); await sleep(100);
-const L4 = JSON.parse(await ev(`JSON.stringify(layout['p:eye-mouse:title'])`));
-check('Ctrl+Z 되돌리기', L4.x === L2.x, `${L3.x} → ${L4.x}`);
-// 카드 전체 선택(바깥 객체) + 배경 끌기
-await ev(`document.querySelector('#ed-parent').click()`); await sleep(100);
-check('바깥 객체 선택', (await ev(`document.querySelector('#ed-name').textContent`)).includes('카드') || (await ev(`document.querySelector('#ed-name').textContent`)), await ev(`document.querySelector('#ed-name').textContent`));
+await dragFrom(h.x + 7, h.y + 7, -40, -40);
+const gc = await L('g:lineup-card');
+const ws5 = await ev(`[...document.querySelectorAll('.lineup .poster')].map(p=>{const r=p.getBoundingClientRect();return [r.left,r.right,r.width]})`);
+check('카드 묶음 크기 줄임', gc && gc.s < 1, JSON.stringify(gc));
+check('5개 같은 크기', ws5.every(r => Math.abs(r[2] - ws5[0][2]) < 0.5), ws5.map(r => r[2].toFixed(1)).join(','));
+check('칸이 다시 배치(겹침 없음)', ws5.every((r, i) => i === 0 || r[0] >= ws5[i - 1][1] - 0.5));
+const f1 = await ev(`parseFloat(getComputedStyle(document.querySelector('.lineup .pst h3')).fontSize)`);
+check('안쪽 글씨도 같은 비율로 줄어듦', Math.abs(f1 / f0 - ws5[0][2] / w0) < 0.02, `폭 ${(ws5[0][2] / w0).toFixed(3)} · 글씨 ${(f1 / f0).toFixed(3)}`);
+await shot('t1-group');
+
+// 같은 줄 끄고 한 개만: Pia 배경
+await ev(`document.querySelector('#ed-group').click()`);
 const b = await rect('[data-edit="p:pia:bg"]');
-await dragFrom(b.x + b.w / 2, b.y + 60, -25, 0);
-check('Pia 배경 그림 옮김', !!(await ev(`layout['p:pia:bg']`)), await ev(`JSON.stringify(layout['p:pia:bg'])`));
-// 새로고침 뒤 유지
-await cdp('Page.reload'); await sleep(500); for (let i = 0; i < 60 && !(await ev(`document.querySelectorAll('.pst').length`)); i++) await sleep(250); await sleep(800);
-const kept = await ev(`getComputedStyle(document.querySelector('[data-edit="p:eye-mouse:title"]')).translate`);
-check('새로고침 후 유지', kept && kept !== 'none', kept);
-check('편집 꺼진 상태로 시작', !(await ev(`document.body.classList.contains('editing')`)));
-await shot('e2-after-reload');
-// 끄기 → 다시 링크 작동
-await key('KeyE', 'e', 2); await key('KeyE', 'e', 2); await sleep(100);
+await dragFrom(b.x + b.w / 2, b.y + 60, -20, 0);
+check('함께 끄면 하나만 바뀜', !!(await L('p:pia:bg')) && !(await L('g:lineup:bg')));
+const pb = await L('p:pia:bg');
+await key('ArrowRight', 'ArrowRight', 8);
+const pb2 = await L('p:pia:bg');
+check('Shift+방향키', pb2.x > pb.x, `${pb.x} → ${pb2.x}`);
+await key('KeyZ', 'z', 2);
+check('Ctrl+Z', (await L('p:pia:bg')).x === pb.x);
+
+// 저장 안 하고 끄면 물어봄(테스트는 '확인' = 저장)
+await key('KeyE', 'e', 2);
+check('저장 안 하고 끌 때 물음', dialogs === 1 && (await ev(`localStorage.getItem('pp-layout')`)).includes('p:pia:bg'));
+
+// 새로고침 후 유지
+await cdp('Page.reload'); await sleep(500); await waitPage();
+check('새로고침 후 유지', !!(await ev(`document.querySelector('[data-edit="p:eye-mouse:title"]').style.translate`)) && (await ev(`getComputedStyle(document.documentElement).getPropertyValue('--lineup-s')`)).trim() === String(gc.s));
+
+// 화면 폭이 달라도 같은 비율
+const ratio = async () => ev(`(()=>{const W=document.documentElement.clientWidth,p=document.querySelector('.lineup .poster:nth-child(3)').getBoundingClientRect(),t=document.querySelector('[data-edit="p:eye-mouse:title"]').getBoundingClientRect(),b=document.querySelector('#bb-play').getBoundingClientRect();return [p.left/W,p.top/W,p.width/W,t.left/W,t.top/W,b.left/W,b.top/W]})()`);
+await sleep(300); const r1440 = await ratio(); await shot('t2-1440');
+await size(960); const r960 = await ratio(); await shot('t3-960');
+await size(390); const r390 = await ratio(); await shot('t4-390');
+const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 0.004);
+check('1440·960 같은 비율', same(r1440, r960), r960.map(v => v.toFixed(3)).join(','));
+check('1440·390(휴대폰) 같은 비율', same(r1440, r390), r390.map(v => v.toFixed(3)).join(','));
+await size(1440);
+
+// 끄면 다시 창 열림
 await ev(`document.querySelector('.poster:nth-child(2)').click()`); await sleep(800);
-check('편집 끄면 다시 창 열림', await ev(`location.hash === '#p/bbibot' && !document.querySelector('#modal').hidden`));
-await shot('e3-bbibot-modal');
-console.log('errors:', errors);
+check('편집 꺼진 상태에선 창 열림', await ev(`location.hash === '#p/bbibot' && !document.querySelector('#modal').hidden`));
+console.log(fails ? `실패 ${fails}개` : '전부 통과', 'errors:', errors);
 ws.close(); chrome.kill();
