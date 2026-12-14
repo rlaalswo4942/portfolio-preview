@@ -86,6 +86,7 @@ a { color: inherit; }
 .cat-desc { color: var(--text-2); font-size: .92rem; margin: .3rem 0 1rem; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(165px * var(--tile-s, 1)), 1fr)); gap: 1.4rem 1rem; }
 .tile { display: block; position: relative; text-decoration: none; transition: transform .3s var(--ease), opacity .3s; }
+.tile .pst { background: var(--panel); }   /* 라인업 5개 말고는 포스터 그림 없음(2026-12-14 사용자) */
 .tile-pst { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px #0007; transition: box-shadow .3s; }
 .tile-desc { font-size: .82rem; color: var(--text-2); line-height: 1.5; margin-top: .55rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (hover: hover) {
@@ -342,11 +343,11 @@ const artBG = it => it.poster ? `url("${it.poster}")` : `radial-gradient(120% 90
 
 // 포스터 한 장. data-edit = 편집자 모드에서 고를 수 있는 객체 이름(작품마다 따로 저장됨)
 // line = 'lineup' | 'tile' — 같은 줄의 같은 부품끼리 data-group으로 묶여 함께 바뀐다.
-function posterHTML(it, { num, cta, line } = {}) {
+function posterHTML(it, { num, cta, line, art = true } = {}) {   // art=false: 그림(배경 사진·선 그림) 없이 글자만
   const k = `p:${it.slug}:`, g = part => `data-edit="${k}${part}" data-group="g:${line}:${part}"`;
   return `<div class="pst" data-edit-box style="--t1:${it.tint}">
-    <div class="pst-bg${it.poster ? '' : ' gen'}" ${g('bg')}>${it.poster ? `<img src="${it.poster}" alt="" loading="lazy">` : ''}</div>
-    ${it.poster ? '' : `<svg class="pst-motif" ${g('motif')} viewBox="0 0 100 100" aria-hidden="true">${motifOf(it)}</svg>`}
+    ${art ? `<div class="pst-bg${it.poster ? '' : ' gen'}" ${g('bg')}>${it.poster ? `<img src="${it.poster}" alt="" loading="lazy">` : ''}</div>` : ''}
+    ${it.poster || !art ? '' : `<svg class="pst-motif" ${g('motif')} viewBox="0 0 100 100" aria-hidden="true">${motifOf(it)}</svg>`}
     <div class="shade"></div>
     ${num ? `<span class="pst-num mono" ${g('num')}>${num}</span>` : ''}
     <div class="pst-meta">
@@ -371,7 +372,7 @@ function render(cats) {
       <div class="cat-head" data-edit="cat:${c.id}:head" data-group="g:cat-head"><span class="mono">${c.num}</span><h2>${c.name}</h2></div>
       <p class="cat-desc" data-edit="cat:${c.id}:desc" data-group="g:cat-desc">${c.desc}</p>
       <div class="tiles">${rest.map(it => `<a class="tile" href="#p/${it.slug}" data-edit="card:${it.slug}" data-group="g:tile-card">
-        <div class="tile-pst">${posterHTML(it, { line: 'tile' })}</div><p class="tile-desc">${it.desc}</p></a>`).join('')}</div>
+        <div class="tile-pst">${posterHTML(it, { line: 'tile', art: false })}</div><p class="tile-desc">${it.desc}</p></a>`).join('')}</div>
     </section>` : '';
   }).join('');
   $('#topnav').innerHTML += cats.map(c => `<a href="#${c.id}">${c.name}</a>`).join('');
