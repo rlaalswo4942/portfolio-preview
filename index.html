@@ -59,8 +59,6 @@ a { color: inherit; }
   background: radial-gradient(130% 85% at 85% 0%, var(--t1), var(--t2) 55%, #0b0b0c 100%); }
 .pst-bg { position: absolute; inset: 0; transition: transform .6s var(--ease); }
 .pst-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* 그림 배율(posterScale)로 줄인 그림은 가장자리를 흐려 바탕색에 섞음 */
-.pst-bg img.fit { -webkit-mask-image: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000), linear-gradient(#0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000), linear-gradient(#0000, #000 7%, #000 93%, #0000); mask-composite: intersect; }
 .pst-bg.gen::after { content: ""; position: absolute; inset: 0; opacity: .22; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .pst-motif { position: absolute; left: 18cqw; top: 13cqh; width: 64cqw; height: 64cqw; fill: none; stroke: #fff; color: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .92; filter: drop-shadow(0 0 3cqw var(--t1)); }
@@ -268,12 +266,10 @@ const LINEUP = [
     intro: { video: BASE + 'assets/video/pia/hud-demo.mp4', poster: BASE + 'assets/video/pia/hud-demo-poster.webp' } },
   { slug: 'bbibot', title: '삐봇', sub: '바탕화면 정리 캐릭터', poster: 'bbibot.webp', tint: '#ff7a00' },   // 스토어 등록용 실제 앱 화면(파일을 나르는 삐봇)
   { slug: 'escape-room', title: '잃어버린 조각', sub: '3D 방탈출', poster: BASE + 'assets/img/escape-room/s01.webp', tint: '#a8743a',
-    posterScale: 0.8, posterFill: '#1b1e26',   // 포스터 그림을 0.8배로(2026-12-15 사용자 지시), 빈 가장자리는 그림 바탕색
     intro: { slides: [1, 2, 3, 4, 5].map(n => `${BASE}assets/img/escape-room/s0${n}.webp`) } },
   { slug: 'study-frame', title: '스터디 프레임', sub: '학습 사이트 엔진', poster: 'study-frame.png', tint: '#2f8f68',
     intro: { slides: ['study-frame.png'] } },
   { slug: 'brain-axiom', title: '보조 뇌', sub: 'AI 작업 완료 전 점검', poster: 'brain-assist.webp', tint: '#2f6fff',
-    posterScale: 0.8, posterFill: 'linear-gradient(#222a38, #07080b)',
     intro: { slides: ['brain-assist-stage.webp'] } },   // 2026-12-14 실제 점검 출력(check·log)을 터미널 화면으로
 ];
 const HUES = { 'cat-ai': 225, 'cat-game': 350, 'cat-mobile': 25, 'cat-web': 160, 'cat-util': 265, 'cat-devtool': 195, 'cat-bot': 245, 'cat-infra': 210, 'cat-study': 140, 'cat-store': 30 };
@@ -351,7 +347,7 @@ const artBG = it => it.poster ? `url("${it.poster}")` : `radial-gradient(120% 90
 function posterHTML(it, { num, cta, line } = {}) {
   const k = `p:${it.slug}:`, g = part => `data-edit="${k}${part}" data-group="g:${line}:${part}"`;
   return `<div class="pst" data-edit-box style="--t1:${it.tint}">
-    <div class="pst-bg${it.poster ? '' : ' gen'}" ${g('bg')}${it.posterFill ? ` style="background:${it.posterFill}"` : ''}>${it.poster ? `<img src="${it.poster}" alt="" loading="lazy"${it.posterScale ? ` class="fit" style="scale:${it.posterScale}"` : ''}>` : ''}</div>
+    <div class="pst-bg${it.poster ? '' : ' gen'}" ${g('bg')}>${it.poster ? `<img src="${it.poster}" alt="" loading="lazy">` : ''}</div>
     ${it.poster ? '' : `<svg class="pst-motif" ${g('motif')} viewBox="0 0 100 100" aria-hidden="true">${motifOf(it)}</svg>`}
     <div class="shade"></div>
     ${num ? `<span class="pst-num mono" ${g('num')}>${num}</span>` : ''}
