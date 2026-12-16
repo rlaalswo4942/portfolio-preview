@@ -51,7 +51,7 @@ await key('Enter', 'Enter');
 check('Enter로 저장', (await ev(`localStorage.getItem('pp-layout-2')`) || '').includes('g:lineup:title'));
 
 // 카드 크기 = 칸 크기: 카드 전체를 골라 노란 점을 끌면 5개가 같이 바뀌고 겹치지 않으며 안쪽 글씨도 같은 비율
-await ev(`document.querySelector('#ed-parent').click()`);
+await ev(`document.querySelector('#ed-parent').click()`); await sleep(150);   // 노란 점이 새 객체 자리로 옮겨 그려질 때까지
 check('바깥 객체 = 라인업 카드 묶음', (await ev(`document.querySelector('#ed-name').textContent`)).includes('라인업 패널 5개'));
 const w0 = (await rect('.lineup .poster')).w, f0 = await ev(`parseFloat(getComputedStyle(document.querySelector('.lineup .pst h3')).fontSize)`);
 const h = await rect('#ed-h');
@@ -81,7 +81,7 @@ check('Ctrl+Z', (await L('p:pia:bg')).x === pb.x);
 const keep = await ev(`JSON.stringify(layout)`);
 const pick = async (sel, grp) => { await ev(`(()=>{document.querySelector('#ed-group').checked=${grp};const el=document.querySelector(${JSON.stringify(sel)});el.scrollIntoView({block:'center'});select(el)})()`); await sleep(120); };
 const pull = async (h, dx, dy) => { const q = await rect(h); await dragFrom(q.x + q.w / 2, q.y + q.h / 2, dx, dy); };
-for (const [name, q, grp] of [['제목', '[data-edit="p:pia:title"]', false], ['배경 그림', '[data-edit="p:pia:bg"]', false], ['패널 하나', '.poster:nth-child(2)', false], ['목록 큰 글자', '.t-word', false], ['목록 한 줄', '.tile', false], ['라인업 카드 묶음', '.poster:nth-child(1)', true], ['목록 줄 묶음', '.tile', true]]) {
+for (const [name, q, grp] of [['제목', '[data-edit="p:pia:title"]', false], ['배경 그림', '[data-edit="p:pia:bg"]', false], ['패널 하나', '.poster:nth-child(2)', false], ['목록 정보 칸', '.t-info', false], ['목록 한 줄', '.tile', false], ['라인업 카드 묶음', '.poster:nth-child(1)', true], ['목록 줄 묶음', '.tile', true]]) {
   await pick(q, grp);
   const a = await rect(q); await pull('#ed-w', -24, 0); const b1 = await rect(q);
   check(`가로만: ${name}`, b1.w < a.w - 10 && Math.abs(b1.h - a.h) < 1.5, `폭 ${a.w.toFixed(0)}→${b1.w.toFixed(0)} · 높이 ${a.h.toFixed(0)}→${b1.h.toFixed(0)}`);
@@ -122,7 +122,7 @@ check('함께: 전체 80% 입력', same3(m4, await rs(P), .8, .8) && (await ev(`
 // 크기가 서로 다른 객체: 제목 판과 양옆 글을 아래 빈 곳에서 한꺼번에
 await ev(`layout=JSON.parse(${JSON.stringify(keep)});applyLayout();select(null)`);
 const B = ['[data-edit="front:left"]', '.plaque', '[data-edit="front:right"]'], pq = await rect('.plaque');
-await dragFrom(130, pq.y + pq.h + 12, 1180, -(pq.h + 24));
+await dragFrom(60, pq.y + pq.h + 12, 1320, -(pq.h + 24));
 check('빈 곳 끌기: 제목 판과 양옆 글 3개', (await many()).sort().join() === 'front:left,front:plaque,front:right', (await many()).join());
 const t0 = await rs(B); await pull('#ed-h', -80, -50); const t1 = await rs(B), ft = t1[0].w / t0[0].w;
 check('함께: 다른 종류도 크기·간격 같은 비율', ft < .95 && same3(t0, t1, ft, ft), `비율 ${t1.map((r, i) => (r.w / t0[i].w).toFixed(3)).join(',')}`);

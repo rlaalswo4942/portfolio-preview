@@ -6,16 +6,14 @@
 <title>[개편 시안] 김민재 · MinJae Kim</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@600&family=Noto+Serif+KR:wght@700;900&display=swap">
 <style>
 :root {
   --bg: #0b0b0c; --panel: #151517; --ink: #f4f4f5; --text-2: #b4b4ba; --text-3: #7c7c84;
-  --line: rgba(255,255,255,.12); --gold: #cfae74; --gold-2: #f0dcae; --ease: cubic-bezier(.2,.8,.2,1);
+  --line: rgba(255,255,255,.12); --ease: cubic-bezier(.2,.8,.2,1);
 }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--bg); color: var(--ink); font-family: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
-.mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
 .preview-flag { position: fixed; right: 12px; bottom: 12px; z-index: 50; font-size: .75rem; background: #ffd400; color: #111; padding: .35rem .6rem; border-radius: 4px; font-weight: 700; }
 
 /* 상단 바 */
@@ -24,23 +22,19 @@ a { color: inherit; }
 .top nav { display: flex; gap: 1.2rem; font-size: .9rem; color: var(--text-2); overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .top nav a { text-decoration: none; } .top nav a:hover { color: var(--ink); }
 
-/* 첫 화면(2026-12-17 사용자 시안): 금색 장식 테두리 + 세로로 긴 패널 5장 + 아래 가운데 제목 판.
+/* 첫 화면: 세로로 긴 패널 5장 + 아래 가운데 제목 판. 장식 없이 자리만(2026-12-17 사용자: 예시 사진에서 가져온 디자인은 지우고 레이아웃만).
    패널에 마우스를 올리면 제목 판의 글이 그 작품 소개로 바뀐다. */
-.front { position: relative; height: 722px; background:
-  radial-gradient(60% 50% at 50% 46%, #3a2c1c66, #0000), radial-gradient(30% 40% at 12% 80%, #20304a55, #0000), radial-gradient(30% 40% at 88% 20%, #4a202a55, #0000), #0c0b0e; }
-.front::before { content: ""; position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(#f0dcae 1px, #0000 1.4px), radial-gradient(#f0dcae99 .8px, #0000 1.2px), radial-gradient(#fff6 .7px, #0000 1px); background-size: 190px 170px, 130px 150px, 70px 90px; background-position: 20px 30px, 70px 90px, 10px 50px; mask: radial-gradient(75% 75% at 50% 50%, #0003, #000); }
-.fr-frame { position: absolute; left: 40px; top: 62px; width: 1360px; height: 640px; fill: none; stroke: var(--gold); stroke-width: 1.3; pointer-events: none; overflow: visible; }
-.fr-top { position: absolute; left: 0; right: 0; top: 91px; text-align: center; font: 600 15px Cinzel, serif; letter-spacing: .42em; text-indent: .42em; color: var(--gold-2); }
+.front { position: relative; height: 722px; }
+.fr-top { position: absolute; left: 0; right: 0; top: 86px; text-align: center; font-size: 14px; font-weight: 600; color: var(--text-2); }
 .fr-top span, .fr-foot span, .pst-num span { display: inline-block; }   /* 편집자 모드 크기 조절이 되게 */
-.fr-foot { position: absolute; bottom: 48px; font: 700 13px "Noto Serif KR", serif; letter-spacing: .12em; color: var(--gold); }
-.fr-foot.l { left: 176px; } .fr-foot.r { right: 176px; }
-.plaque { position: absolute; left: 430px; top: 540px; width: 580px; height: 150px; z-index: 4; text-align: center; color: #2a1c10; filter: drop-shadow(0 10px 18px #000a); }
-.plaque svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.pl-text { position: relative; padding: 19px 74px 0; }
+.fr-foot { position: absolute; bottom: 48px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.fr-foot.l { left: 92px; } .fr-foot.r { right: 92px; }
+.plaque { position: absolute; left: 430px; top: 540px; width: 580px; height: 150px; z-index: 4; text-align: center; color: #111; background: #f4f4f5; border-radius: 10px; box-shadow: 0 10px 24px #000a; }
+.pl-text { padding: 25px 40px 0; }
 .pl-text > * { transition: opacity .25s; } .pl-text.swap > * { opacity: 0; }
-.pl-cat { font: 700 12.5px/1.2 "Noto Serif KR", serif; letter-spacing: .16em; color: #8a6429; }
-.pl-title { font: 900 43px/1.25 "Noto Serif KR", serif; letter-spacing: -.01em; white-space: nowrap; }
-.pl-hook { font-size: 13.5px; line-height: 1.4; font-weight: 600; color: #5b452b; }
+.pl-cat { font-size: 12.5px; line-height: 1.2; font-weight: 600; color: #6b6b73; }
+.pl-title { font-size: 40px; line-height: 1.35; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.pl-hook { font-size: 14px; line-height: 1.4; font-weight: 500; color: #44444b; }
 
 .status { display: inline-block; font-size: .72rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; vertical-align: middle; }
 .status.filled { background: #fff; color: #111; }
@@ -52,69 +46,51 @@ a { color: inherit; }
    그래서 PC·모니터·휴대폰 어디서나 같은 화면 비율로 보인다. 상세 창·편집 패널은 확대·축소하지 않음. */
 /* 라인업 패널 5장 (편집자 모드에서 함께 키우면 --lineup-s로 칸 크기 자체가 바뀜) */
 .lineup { position: absolute; left: 92px; right: 92px; top: 126px; display: grid; grid-template-columns: repeat(5, calc(240px * var(--lineup-s, 1) * var(--lineup-w, 1))); justify-content: center; align-items: start; gap: 14px; }
-.poster { position: relative; aspect-ratio: calc(240 / 492 * var(--lineup-w, 1) / var(--lineup-h, 1)); overflow: hidden; text-decoration: none; background: #111; outline: none;
+.poster { position: relative; aspect-ratio: calc(240 / 492 * var(--lineup-w, 1) / var(--lineup-h, 1)); border-radius: 10px; overflow: hidden; text-decoration: none; outline: none;
   transition: transform .35s var(--ease), opacity .35s, box-shadow .35s, filter .35s; box-shadow: 0 10px 26px #000a; }
 /* 부품(배경·그림·번호·제목)을 겹쳐 만든다. 크기는 패널 폭 기준(cqw)이라 패널을 키우면 함께 커진다. */
-.pst { position: absolute; inset: 0; container-type: size; overflow: hidden; background:
-  radial-gradient(90% 42% at 50% 36%, color-mix(in oklab, var(--t1) 80%, #fff), #0000 75%),
-  linear-gradient(180deg, color-mix(in oklab, var(--t1) 55%, #000), var(--t1) 45%, color-mix(in oklab, var(--t1) 25%, #000)); }
-/* 벽지 무늬(직접 그린 마름모·꽃잎) */
-.pst::before { content: ""; position: absolute; inset: 0; opacity: .2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='84' fill='none' stroke='white'%3E%3Cpath d='M30 4q12 18 26 38q-14 20-26 38Q18 62 4 42Q18 22 30 4zM30 22q7 10 0 20q-7-10 0-20zM30 62q7-10 0-20q-7 10 0 20zM14 42q8-7 16 0q-8 7-16 0zM46 42q-8-7-16 0q8 7 16 0z'/%3E%3C/svg%3E") 50% 0 / 25cqw; }
+.pst { position: absolute; inset: 0; container-type: size; overflow: hidden; background: #222327; }
 .pst-bg { position: absolute; inset: 0; transition: transform .6s var(--ease); }
-.pst-bg img { position: absolute; display: block; filter: drop-shadow(0 3cqw 4cqw #0008); }
-.pst-motif { position: absolute; left: 18cqw; top: 26cqh; width: 64cqw; height: 64cqw; fill: none; stroke: #fff; color: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.pst .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, color-mix(in oklab, var(--t1) 12%, #000) 12%, #0000 52%); }
-.pst-frame { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--gold); pointer-events: none; }
-.pst-num { position: absolute; top: 8.5cqw; left: 0; right: 0; text-align: center; font: 600 5.6cqw Cinzel, serif; color: var(--gold-2); }
-.pst-meta { position: absolute; left: 0; right: 0; bottom: 21.5cqh; padding: 0 7cqw; text-align: center; text-shadow: 0 1px 8px #000; }
-.pst h3 { font: 900 11.4cqw/1.2 "Noto Serif KR", serif; letter-spacing: -.02em; word-break: keep-all; color: #fff; }
-.pst-sub { font-size: 5.6cqw; font-weight: 600; color: var(--gold-2); margin-top: 1.4cqw; word-break: keep-all; }
+.pst-bg img { position: absolute; display: block; }
+.pst .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #222327 22%, #22232700 46%); }   /* 그림 위에서도 이름이 읽히게 */
+.pst-num { position: absolute; top: 6cqw; left: 0; right: 0; text-align: center; font-size: 5.4cqw; font-weight: 700; color: var(--text-2); }
+.pst-meta { position: absolute; left: 0; right: 0; bottom: 21.5cqh; padding: 0 7cqw; text-align: center; }
+.pst h3 { font-size: 10.6cqw; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; word-break: keep-all; color: #fff; }
+.pst-sub { font-size: 5.6cqw; font-weight: 500; color: var(--text-2); margin-top: 1.4cqw; word-break: keep-all; }
 @media (hover: hover) {
-  .lineup:hover .poster:not(:hover) { opacity: .5; filter: saturate(.7); }
-  .poster:hover, .poster:focus-visible { transform: translateY(-10px); box-shadow: 0 0 0 1.5px var(--gold-2), 0 0 44px #cfae7455, 0 24px 44px #000c; }
+  .lineup:hover .poster:not(:hover) { opacity: .5; }
+  .poster:hover, .poster:focus-visible { transform: translateY(-10px); box-shadow: 0 0 0 2px #fff, 0 22px 40px #000c; }
   .poster:hover .pst-bg { transform: scale(1.05); }
 }
 .poster:focus-visible { box-shadow: 0 0 0 3px #fff; }
 
-/* 분야별 목록(2026-12-17 사용자 시안): 분야마다 어두운 판 한 장, 프로그램마다 왼쪽 정보 칸 + 큰 영문 글자가 든 색 띠 */
-.cats { padding: 54px 58px 80px; background: #17181a; }
+/* 분야별 목록: 분야마다 판 한 장, 프로그램마다 왼쪽 정보 칸 + 오른쪽 가로 띠. 장식 없이 자리만 */
+.cats { padding: 54px 58px 80px; }
 .row-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 22px; }
-.row-title .mono { font-size: .75rem; color: var(--text-3); margin-left: .5rem; font-weight: 400; }
 .sheets { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
 .sheets > div { display: grid; gap: 24px; }
-.cat { position: relative; padding: 20px 54px 22px 20px; border-radius: 14px; scroll-margin-top: 70px; overflow: hidden; border: 1px solid #ffffff12;
-  background: repeating-linear-gradient(90deg, #ffffff05 0 1px, #0000 1px 46px), linear-gradient(160deg, #37393d, #26282b 60%, #2d2f33); }
-.cat-ghost { position: absolute; right: 2px; top: 20px; writing-mode: vertical-rl; font: 400 44px/1 Anton, Impact, sans-serif; letter-spacing: .03em; color: #0000; -webkit-text-stroke: 1px #ffffff1c; white-space: nowrap; pointer-events: none; }
+.cat { padding: 20px; border-radius: 10px; scroll-margin-top: 70px; background: var(--panel); }
 .cat-head { display: flex; align-items: baseline; gap: 10px; }
-.cat-head .mono { font: 400 15px Anton, Impact, sans-serif; letter-spacing: .06em; color: #111; background: #d9dadd; padding: 1px 8px 2px; }
+.cat-head .num { font-size: 14px; font-weight: 700; color: var(--text-3); }
 .cat-head h2 { font-size: 20px; font-weight: 800; }
-.cat-desc { color: var(--text-2); font-size: 13.5px; margin: 6px 0 14px; padding-bottom: 12px; border-bottom: 1px solid #ffffff22; }
+.cat-desc { color: var(--text-2); font-size: 13.5px; margin: 6px 0 16px; }
 .tiles { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.tile { --deep: color-mix(in oklab, var(--tint) 30%, #050507); position: relative; display: grid; grid-template-columns: 104px 1fr; gap: 12px; zoom: var(--tile-s, 1); width: calc(100% * var(--tile-w, 1)); min-height: calc(188px * var(--tile-h, 1)); text-decoration: none; outline: none; transition: transform .3s var(--ease), opacity .3s; }
-.t-info { display: flex; flex-direction: column; font-size: 11.5px; line-height: 1.3; min-width: 0; }
-.t-no { font: 400 25px/1 Anton, Impact, sans-serif; letter-spacing: .02em; margin-bottom: 8px; }
-.t-info dt { font-size: 10px; color: #9a9ba1; margin-top: 4px; }
-.t-info dd { margin: 0; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
-.t-thumb { width: 42px; height: 42px; margin-top: auto; padding: 6px; background: var(--deep); border: 1px solid #ffffff33; }
-.tile svg { fill: none; stroke: #fff; color: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
-.t-ban { position: relative; overflow: hidden; border: 2px solid #e6e6e8; border-width: 5px 2px; background:
-  radial-gradient(50% 90% at 78% 110%, #0007, #0000), radial-gradient(40% 70% at 62% 0%, #ffffff3d, #0000), repeating-linear-gradient(118deg, #ffffff0d 0 2px, #0000 2px 15px),
-  linear-gradient(100deg, color-mix(in oklab, var(--tint) 28%, #f2f2f2) 0%, var(--tint) 46%, color-mix(in oklab, var(--tint) 52%, #000) 100%); }
-.t-word { position: absolute; left: 10px; top: 50%; font: 400 136px/1 Anton, Impact, sans-serif; letter-spacing: -.01em; color: var(--deep); transform: translateY(-50%) scaleY(1.16); white-space: nowrap; transition: transform .5s var(--ease); }
-.tile svg.t-art { position: absolute; left: 31%; top: 50%; width: 130px; height: 130px; margin-top: -65px; stroke-width: 3.4; filter: drop-shadow(0 0 1px var(--deep)) drop-shadow(0 4px 8px #000a); transition: transform .5s var(--ease); }
-.t-text { position: absolute; right: 12px; top: 12px; bottom: 12px; width: 36%; display: flex; flex-direction: column; justify-content: space-between; text-align: right; color: #fff; text-shadow: 0 1px 4px #000a; }
-.t-text h3 { font-size: 18px; font-weight: 800; line-height: 1.25; word-break: keep-all; }
-.t-text p { font-size: 12.5px; line-height: 1.45; font-weight: 500; word-break: keep-all; }
-@media (hover: hover) {
-  .tiles:hover .tile:not(:hover) { opacity: .55; }
-  .tile:hover .t-word { transform: translateY(-50%) scaleY(1.16) translateX(-6px); } .tile:hover .t-art { transform: scale(1.1) rotate(-3deg); }
-}
-.tile:focus-visible .t-ban, .tile:hover .t-ban { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 10px 26px #0009; }
+.tile { position: relative; display: grid; grid-template-columns: 116px 1fr; gap: 12px; zoom: var(--tile-s, 1); width: calc(100% * var(--tile-w, 1)); min-height: calc(188px * var(--tile-h, 1)); text-decoration: none; outline: none; transition: opacity .3s; }
+.t-info { font-size: 12.5px; line-height: 1.35; min-width: 0; }
+.t-no { display: block; font-size: 18px; line-height: 1.2; font-weight: 800; margin-bottom: 8px; }
+.t-info dt { font-size: 11px; color: var(--text-3); margin-top: 6px; }
+.t-info dd { margin: 0; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+.t-ban { position: relative; border-radius: 8px; background: #26272b; transition: background .3s, box-shadow .3s; }
+.t-text { position: absolute; right: 18px; top: 16px; bottom: 16px; width: 46%; display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
+.t-text h3 { font-size: 19px; font-weight: 800; line-height: 1.3; word-break: keep-all; }
+.t-text p { font-size: 13.5px; line-height: 1.5; color: var(--text-2); word-break: keep-all; }
+@media (hover: hover) { .tiles:hover .tile:not(:hover) { opacity: .6; } }
+.tile:focus-visible .t-ban, .tile:hover .t-ban { background: #303136; box-shadow: 0 0 0 2px #fff; }
 
 /* 편집자 모드 (Ctrl+E) */
 body.editing { user-select: none; }
 body.editing .poster, body.editing .tile { transform: none !important; opacity: 1 !important; filter: none !important; }
-body.editing .pst-bg, body.editing .t-art { transform: none !important; }
+body.editing .pst-bg { transform: none !important; }
 body.editing [data-edit] { cursor: move; }
 body.editing [data-edit]:hover:not(:has([data-edit]:hover)) { outline: 1px dashed #ffd400; outline-offset: 2px; }
 #ed-box { position: fixed; z-index: 70; pointer-events: none; border: 2px solid #ffd400; display: none; }
@@ -158,7 +134,6 @@ body.editing .ed-mate { outline: 1px solid #ffd40099; outline-offset: 2px; }
 .title-card .tc-big { font-size: clamp(2.5rem, 8vw, 5.5rem); font-weight: 900; letter-spacing: -.03em; }
 .title-card .tc-big span { display: inline-block; opacity: 0; transform: translateY(40%); animation: rise .6s var(--ease) forwards; }
 .title-card .tc-hook { font-size: 1.1rem; color: #fffd; margin-top: .6rem; opacity: 0; animation: fade .8s 1s forwards; }
-.title-card .tc-motif { position: absolute; right: 7%; top: 50%; width: 34%; transform: translateY(-50%); fill: none; stroke: #fff; color: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; filter: drop-shadow(0 0 18px var(--t1)); animation: fade 1.2s .4s forwards; }
 .title-card .tc-note { position: absolute; top: 1rem; left: 1rem; font-size: .72rem; color: #111; background: #ffd400; padding: .2rem .5rem; border-radius: 3px; font-weight: 700; }
 @keyframes rise { to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -217,25 +192,9 @@ body.editing .ed-mate { outline: 1px solid #ffd40099; outline-offset: 2px; }
 </header>
 
 <section class="front" id="lineup" aria-label="라인업 프로그램 5개">
-  <svg class="fr-frame" viewBox="0 0 1360 640" aria-hidden="true">
-    <path d="M40 6H520M840 6H1320A34 34 0 0 0 1354 40V600A34 34 0 0 0 1320 634H40A34 34 0 0 0 6 600V40A34 34 0 0 0 40 6"/>
-    <path d="M52 15H540M820 15H1308A37 37 0 0 0 1345 52V588A37 37 0 0 0 1308 625H52A37 37 0 0 0 15 588V52A37 37 0 0 0 52 15" opacity=".45"/>
-    <g id="fr-c" transform="translate(6 6) scale(.62)"><path d="M26 118C20 72 34 44 58 46c18 2 18 26 2 24-9-1-9-13 0-12M118 26C72 20 44 34 46 58"/><path d="M28 150q-4-18 4-32q5 16-4 32zM150 28q-18-4-32 4q16 5 32-4zM24 24l9 3 3 9-9-3z" fill="var(--gold)" stroke="none"/></g>
-    <use href="#fr-c" transform="matrix(-1 0 0 1 1360 0)"/><use href="#fr-c" transform="matrix(1 0 0 -1 0 640)"/><use href="#fr-c" transform="matrix(-1 0 0 -1 1360 640)"/>
-    <path d="M540 15c40 0 58-2 74-13 12-8 26-2 22 9-3 8-14 6-13-2M820 15c-40 0-58-2-74-13-12-8-26-2-22 9 3 8 14 6 13-2"/>
-    <path d="M680-16l5 17 17 5-17 5-5 17-5-17-17-5 17-5z" fill="var(--gold-2)" stroke="none"/>
-    <path d="M330 35h140M890 35h140" opacity=".7"/><path d="M478 35l6-4 6 4-6 4zM870 35l6-4 6 4-6 4z" fill="var(--gold)" stroke="none"/>
-  </svg>
-  <p class="fr-top"><span data-edit="front:top">MINJAE KIM PORTFOLIO</span></p>
+  <p class="fr-top"><span data-edit="front:top">MinJae Kim Portfolio</span></p>
   <div class="lineup" id="lineup-row" data-edit="lineup:row"></div>
   <div class="plaque" data-edit="front:plaque" aria-live="polite">
-    <svg viewBox="0 0 580 150" aria-hidden="true">
-      <defs><linearGradient id="pl-g" x2="0" y2="1"><stop stop-color="#fbf3df"/><stop offset="1" stop-color="#e2cfa2"/></linearGradient></defs>
-      <path d="M44 4H536A20 20 0 0 0 556 24Q562 60 578 72Q562 84 556 120A20 20 0 0 0 536 140H44A20 20 0 0 0 24 120Q18 84 2 72Q18 60 24 24A20 20 0 0 0 44 4Z" fill="url(#pl-g)" stroke="#7d5a26" stroke-width="2"/>
-      <g fill="none" stroke="#a37a3c"><path d="M52 11H528A20 20 0 0 0 549 31V113A20 20 0 0 0 528 133H52A20 20 0 0 0 31 113V31A20 20 0 0 0 52 11Z"/>
-        <path d="M40 72c10-20 26-16 24-4-2 9-13 6-10-1M40 72c10 20 26 16 24 4-2-9-13-6-10 1M540 72c-10-20-26-16-24-4 2 9 13 6 10-1M540 72c-10 20-26 16-24 4 2-9 13-6 10 1"/></g>
-      <path d="M290 122l9 18-9 18-9-18z" fill="#2a1c10" stroke="#cfae74" stroke-width="1.6"/><path d="M290 133l2.4 5 5 2-5 2-2.4 5-2.4-5-5-2 5-2z" fill="#f0dcae"/>
-    </svg>
     <div class="pl-text"><p class="pl-cat" id="bb-cat" data-edit="bb:cat"></p><h1 class="pl-title" id="bb-title" data-edit="bb:title"></h1><p class="pl-hook" id="bb-hook" data-edit="bb:hook"></p></div>
   </div>
   <p class="fr-foot l"><span data-edit="front:left">대표 프로그램 다섯</span></p>
@@ -299,70 +258,24 @@ const BASE = 'https://rlaalswo4942.github.io/portfolio-site/';
 // 1차 라인업. 순서·구성은 이 배열만 바꾸면 된다.
 // intro: video(실제 영상, whole: true면 소리 없는 영상 — 소리 버튼 없음 + 아래 그라데이션을 얇게 해 장면 전체가 보임) / slides(사진, 여러 장이면 3.6초마다 넘김 — 확대 효과 없음) / 없으면 제목 애니메이션(영상 제작 전 임시)
 const LINEUP = [
-  // art: 첫 화면 패널 그림. 크기·자리는 패널 폭(cqw)·높이(cqh) 기준. 없으면 선 그림(MOTIF)
-  { slug: 'pia', title: 'Pia', sub: '음성 어시스턴트', tint: '#1b46d8',
-    art: '<img src="front-pia.webp" alt="" style="width:118cqw;left:-9cqw;top:14cqh;filter:none">',   // 실제 화면의 홀로그램 구만 오린 것
+  // art: 첫 화면 패널 그림. 크기·자리는 패널 폭(cqw)·높이(cqh) 기준. 없으면 빈 패널
+  { slug: 'pia', title: 'Pia', sub: '음성 어시스턴트',
+    art: '<img src="front-pia.webp" alt="" style="width:118cqw;left:-9cqw;top:14cqh">',   // 실제 화면의 홀로그램 구만 오린 것
     intro: { video: BASE + 'assets/video/pia/hud-demo.mp4', poster: BASE + 'assets/video/pia/hud-demo-poster.webp' } },
-  { slug: 'bbibot', title: '삐봇', sub: '바탕화면 정리 캐릭터', tint: '#d9690f',
+  { slug: 'bbibot', title: '삐봇', sub: '바탕화면 정리 캐릭터',
     art: '<img src="front-bbibot.webp" alt="" style="width:82cqw;left:9cqw;top:25cqh">' },   // 앱 속 캐릭터 원본
-  { slug: 'escape-room', title: '잃어버린 조각', sub: '3D 방탈출', tint: '#4a5266',
+  { slug: 'escape-room', title: '잃어버린 조각', sub: '3D 방탈출',
     art: '<img src="front-room.webp" alt="" style="width:94cqw;left:3cqw;top:20cqh">',   // 영상 첫 장면을 오린 것 — 방 전체가 잘리지 않게(2026-12-17 사용자)
     intro: { video: 'escape-room-spin.mp4', poster: 'escape-room-spin-poster.webp', whole: true } },   // 실제 게임 S01~S05가 한 바퀴씩(tools/escape-spin.mjs)
-  { slug: 'study-frame', title: '스터디 프레임', sub: '학습 사이트 엔진', tint: '#1f7d5c',
+  { slug: 'study-frame', title: '스터디 프레임', sub: '학습 사이트 엔진',
     art: '<img src="study-frame.png" alt="" style="width:190cqw;left:-42cqw;top:13cqh;rotate:-9deg;border-radius:2cqw"><img src="study-frame.png" alt="" style="width:170cqw;left:-60cqw;top:36cqh;rotate:-9deg;border-radius:2cqw">',
     intro: { slides: ['study-frame.png'] } },
-  { slug: 'brain-axiom', title: '보조 뇌', sub: 'AI 작업 완료 전 점검', tint: '#a32440',
+  { slug: 'brain-axiom', title: '보조 뇌', sub: 'AI 작업 완료 전 점검',
     art: '<img src="front-brain.webp" alt="" style="width:98cqw;left:1cqw;top:21cqh">',
     intro: { slides: ['brain-assist-stage.webp'] } },   // 2026-12-14 실제 점검 출력(check·log)을 터미널 화면으로
 ];
-const HUES = { 'cat-ai': 225, 'cat-game': 350, 'cat-mobile': 25, 'cat-web': 160, 'cat-util': 265, 'cat-devtool': 195, 'cat-bot': 245, 'cat-infra': 210, 'cat-study': 140, 'cat-store': 30 };
-// 포스터 그림: 실제 화면이 없는 작품은 분야별 선 그림(작품 전용 그림이 있으면 그것)을 쓴다. 100×100 기준.
-const MOTIF = {
-  'cat-ai': '<path d="M10 50h6M24 36v28M36 22v56M48 32v36M60 14v72M72 28v44M84 42v16"/>',
-  'cat-game': '<path d="M26 36h48a15 15 0 0 1 15 14l3 17a8 8 0 0 1-14 6l-9-10H31l-9 10a8 8 0 0 1-14-6l3-17a15 15 0 0 1 15-14z"/><path d="M31 47v13M24.5 53.5h13"/><circle cx="66" cy="49" r="3"/><circle cx="75" cy="58" r="3"/>',
-  'cat-mobile': '<rect x="31" y="10" width="38" height="80" rx="8"/><path d="M44 82h12"/><rect x="38" y="22" width="24" height="12" rx="3"/><rect x="38" y="40" width="24" height="12" rx="3"/><path d="M38 60h16"/>',
-  'cat-web': '<rect x="10" y="18" width="80" height="64" rx="6"/><path d="M10 30h80"/><circle cx="18" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="50" cy="56" r="16"/><path d="M34 56h32M50 40c-8 9-8 23 0 32M50 40c8 9 8 23 0 32"/>',
-  'cat-util': '<rect x="10" y="16" width="64" height="50" rx="5"/><path d="M10 27h64M18 40h30M18 50h20"/><path d="M58 48l28 11-12 4-5 13z"/>',
-  'cat-devtool': '<path d="M34 28L14 50l20 22M66 28l20 22-20 22M57 20L43 80"/>',
-  'cat-bot': '<path d="M12 20h46a7 7 0 0 1 7 7v22a7 7 0 0 1-7 7H32l-13 11V56h-7a7 7 0 0 1-7-7V27a7 7 0 0 1 7-7z"/><path d="M73 38h8a7 7 0 0 1 7 7v20a7 7 0 0 1-7 7h-4v10L66 72H50a7 7 0 0 1-7-7v-3"/><path d="M22 38h26"/>',
-  'cat-infra': '<ellipse cx="50" cy="22" rx="28" ry="9"/><path d="M22 22v54c0 5 12.5 9 28 9s28-4 28-9V22M22 40c0 5 12.5 9 28 9s28-4 28-9M22 58c0 5 12.5 9 28 9s28-4 28-9"/>',
-  'cat-study': '<path d="M50 28c-10-7-24-8-38-5v54c14-3 28-2 38 5 10-7 24-8 38-5V23c-14-3-28-2-38 5zM50 28v54"/><path d="M22 38h18M22 48h18M60 38h18M60 48h18"/>',
-  'cat-store': '<path d="M20 34h60l-5 52H25z"/><path d="M37 42V28a13 13 0 0 1 26 0v14"/>',
-  // 작품 전용 그림
-  'stt': '<rect x="18" y="14" width="18" height="34" rx="9"/><path d="M12 40a15 15 0 0 0 30 0M27 55v10M19 65h16"/><path d="M54 28h34M54 40h28M54 52h32M54 64h20"/>',
-  'pia-translate': '<rect x="28" y="10" width="44" height="80" rx="8"/><path d="M36 26h28v18H50l-7 6v-6h-7z"/><path d="M36 56h28v18h-7v6l-7-6H36z"/><path d="M44 82h12"/>',
-  'pia-discord-bot': '<rect x="14" y="38" width="46" height="36" rx="10"/><circle cx="29" cy="56" r="4" fill="currentColor"/><circle cx="45" cy="56" r="4" fill="currentColor"/><path d="M37 38v-10"/><circle cx="37" cy="24" r="3"/><path d="M60 12h26a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5h-7l-7 7v-7H60a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5z"/><path d="M24 80v8M50 80v8"/>',
-  'brain-axiom': '<circle cx="50" cy="18" r="5"/><circle cx="20" cy="44" r="5"/><circle cx="80" cy="44" r="5"/><circle cx="32" cy="80" r="5"/><circle cx="68" cy="80" r="5"/><circle cx="50" cy="50" r="8"/><path d="M50 23v19M25 45l17 3M75 45l-17 3M35 76l10-19M65 76L55 57M24 40l22-19M76 40L54 21M37 80h26"/>',
-  'jeonghae': '<path d="M14 10h72"/><path d="M50 10q-4 30-22 52"/><circle cx="26" cy="66" r="6"/><path d="M26 72v12M26 76l-8 6M26 76l8 6"/><path d="M60 64l9-4 4 9-9 4zM74 42l7-2 2 7-7 2zM56 36l5-1 1 5-5 1z"/>',
-  'rhythm-jam': '<path d="M36 58V20l38-8v40"/><circle cx="28" cy="58" r="8"/><circle cx="66" cy="52" r="8"/><path d="M36 30l38-8"/><path d="M12 86h76M12 86v-9M31 86v-9M50 86v-9M69 86v-9M88 86v-9"/>',
-  'episode-zero': '<path d="M30 30l-9-18 16 10M70 30l9-18-16 10"/><path d="M27 34q23-14 46 0v22q-23 30-46 0z"/><path d="M37 48l9 3M63 48l-9 3M44 66h12"/>',
-  'magic-lore': '<circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="26"/><path d="M50 24l15 47-40-29h50L35 71z"/>',
-  'sisa-app': '<rect x="14" y="16" width="62" height="68" rx="4"/><path d="M76 28h10v48a6 6 0 0 1-12 0M24 28h42M24 40h18M24 50h18M24 62h42M24 72h42"/><rect x="48" y="38" width="18" height="16"/>',
-  'karl': '<rect x="12" y="20" width="56" height="54" rx="6"/><path d="M12 34h56M26 14v12M54 14v12M22 46h8M36 46h8M50 46h8M22 58h8M36 58h8"/><path d="M78 56a10 10 0 0 1 10 10v8H68v-8a10 10 0 0 1 10-10zM75 80h6"/>',
-  'market-drawer': '<path d="M12 60l18-18 14 10 22-26 20 8"/><path d="M76 26h10v10"/><rect x="12" y="70" width="76" height="18" rx="3"/><path d="M42 79h16"/>',
-  'software-platform': '<rect x="10" y="16" width="80" height="64" rx="6"/><path d="M10 28h80"/><rect x="18" y="36" width="19" height="16" rx="2"/><rect x="41" y="36" width="19" height="16" rx="2"/><rect x="64" y="36" width="18" height="16" rx="2"/><path d="M18 62h28M18 70h18"/><rect x="58" y="61" width="24" height="11" rx="5.5"/>',
-  'jeonju-crowd-map': '<path d="M50 86S26 60 26 42a24 24 0 0 1 48 0c0 18-24 44-24 44z"/><circle cx="50" cy="42" r="8"/><circle cx="14" cy="70" r="3" fill="currentColor"/><circle cx="86" cy="62" r="3" fill="currentColor"/><circle cx="80" cy="80" r="3" fill="currentColor"/><circle cx="20" cy="86" r="3" fill="currentColor"/>',
-  'pathlight': '<path d="M28 90V20a8 8 0 0 1 8-8h20"/><path d="M50 12h16l4 8H46z"/><path d="M50 22L34 72M68 22l16 50" stroke-dasharray="3 5"/><path d="M12 90h76M44 80l4 2M58 76l4 2"/>',
-  'home-fridge': '<rect x="27" y="8" width="46" height="84" rx="6"/><path d="M27 38h46M35 20v10M35 46v16"/><circle cx="58" cy="64" r="6"/><path d="M58 58q2-5 6-6"/>',
-  'storage-cleanup': '<rect x="10" y="28" width="58" height="34" rx="5"/><circle cx="56" cy="45" r="3"/><path d="M18 45h22"/><circle cx="68" cy="66" r="14"/><path d="M78 76l10 10"/>',
-  'remocon': '<rect x="33" y="8" width="34" height="84" rx="13"/><circle cx="50" cy="26" r="7"/><path d="M42 44h4M54 44h4M42 54h4M54 54h4M42 64h4M54 64h4M44 78h12"/>',
-  'gesture-control': '<path d="M34 54V24a5 5 0 0 1 10 0v26M44 48V16a5 5 0 0 1 10 0v32M54 48V20a5 5 0 0 1 10 0v30M64 50V30a5 5 0 0 1 10 0v26c0 18-10 32-26 32-12 0-18-6-24-16l-10-16a5 5 0 0 1 8-6l8 10"/>',
-  'desktop-cleanup': '<rect x="10" y="12" width="80" height="56" rx="5"/><path d="M40 84h20M50 68v16"/><path d="M20 26h10l3 4h12v14H20zM55 26h10l3 4h12v14H55z"/><path d="M24 56h52" stroke-dasharray="4 4"/>',
-  'projectbridge': '<rect x="6" y="20" width="30" height="22" rx="3"/><rect x="64" y="20" width="30" height="22" rx="3"/><path d="M13 50h16M71 50h16"/><path d="M18 74q32-32 64 0M18 74h64M34 74V62M50 74V56M66 74V62"/>',
-  'vibecoding-kit': '<path d="M50 10l36 18v44L50 90 14 72V28z"/><path d="M14 28l36 18 36-18M50 46v44"/><path d="M34 52l-8 10 8 10M62 56l-8 16"/>',
-  'gamejam-translate-bot': '<path d="M10 14h36a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H26l-10 9v-9h-6a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z"/><path d="M54 50h36a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5h-6v9l-10-9H54a5 5 0 0 1-5-5V55a5 5 0 0 1 5-5z"/><path d="M18 28h22M62 64h22M68 22a16 16 0 0 1 14 16l4-5M32 80a16 16 0 0 1-14-16l-4 5"/>',
-  'axton-backup': '<ellipse cx="40" cy="22" rx="26" ry="8"/><path d="M14 22v46c0 4.4 11.6 8 26 8M66 22v18M14 45c0 4.4 11.6 8 26 8"/><circle cx="70" cy="68" r="18"/><path d="M70 58v10l7 5"/>',
-  'workbook-qna': '<path d="M12 18h30a6 6 0 0 1 6 6v62a5 5 0 0 0-5-5H12z"/><path d="M88 18H58a6 6 0 0 0-6 6v62a5 5 0 0 1 5-5h31z"/><path d="M20 34h20M20 44h20M20 54h14"/><path d="M60 34h20" stroke-width="7" opacity=".55"/><path d="M62 52a8 8 0 1 1 10 8v5M72 73v1"/>',
-  'bbibot': '<circle cx="50" cy="50" r="30"/><circle cx="40" cy="46" r="4.5" fill="currentColor"/><circle cx="60" cy="46" r="4.5" fill="currentColor"/><path d="M40 61q10 7 20 0M50 20v-8"/><circle cx="50" cy="9" r="3"/><path d="M10 92l10-10h60l10 10"/><rect x="24" y="84" width="14" height="8" rx="1"/>',
-  'eye-mouse': '<path d="M8 48q42-38 84 0-42 38-84 0z"/><circle cx="50" cy="48" r="13"/><circle cx="50" cy="48" r="4.5" fill="currentColor"/><path d="M64 62l22 9-10 3-4 11z"/>',
-};
-// 분야별 목록의 큰 영문 글자: 주소 이름(slug) 앞 낱말 4글자. 알아보기 어려운 것만 여기서 정한다.
-const WORD = { 'pia-translate': 'TRAN', 'pia-discord-bot': 'DISC', 'rhythm-jam': 'JAM', 'episode-zero': 'ZERO', 'magic-lore': 'LORE', 'jeonju-crowd-map': 'MAP', 'gesture-control': 'HAND', 'desktop-cleanup': 'DESK', 'projectbridge': 'BRDG', 'gamejam-translate-bot': 'GAME', 'pia-database': 'DATA', 'workbook-qna': 'QNA' };
-const wordOf = it => WORD[it.slug] || it.slug.split('-')[0].slice(0, 4).toUpperCase();
-const ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ'];
-const motifOf = it => MOTIF[it.slug] || MOTIF[it.catId];
 const $ = s => document.querySelector(s);
-const items = {};   // slug → {title, sub, cat, catId, status:[cls, text], desc, tint, art, intro}
+const items = {};   // slug → {title, sub, cat, catId, status:[cls, text], desc, art, intro}
 
 async function getDoc(url) { return new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html'); }
 
@@ -372,12 +285,11 @@ async function load() {
   const cats = [...doc.querySelectorAll('section.category')].map(sec => ({
     id: sec.id, num: sec.querySelector('.cat-num').textContent, name: sec.querySelector('h2').textContent,
     desc: sec.querySelector('.cat-desc')?.textContent || '',
-    cards: [...sec.querySelectorAll('a.card')].map((a, j) => {
+    cards: [...sec.querySelectorAll('a.card')].map(a => {
       const st = a.querySelector('.status'), [title, sub = ''] = a.querySelector('.card-title').textContent.split(' — ');
-      const h = (HUES[sec.id] ?? 0) + j * 22, sat = sec.id === 'cat-infra' ? 25 : 80;
       const it = { slug: a.getAttribute('href').match(/projects\/(.+)\.html/)[1], title, sub,
         desc: a.querySelector('.card-desc').textContent, status: [st.classList[1], st.textContent],
-        cat: sec.querySelector('h2').textContent, catId: sec.id, tint: `hsl(${h} ${sat}% 55%)` };
+        cat: sec.querySelector('h2').textContent, catId: sec.id };
       items[it.slug] = it;
       return it;
     }),
@@ -392,15 +304,9 @@ const statusHTML = s => `<span class="status ${s[0]}">${s[1]}</span>`;
 // data-group = 같은 줄의 같은 부품 묶음(함께 바뀜).
 function posterHTML(it, num) {
   const g = part => `data-edit="p:${it.slug}:${part}" data-group="g:lineup:${part}"`;
-  return `<div class="pst" data-edit-box style="--t1:${it.tint}">
-    ${it.art ? `<div class="pst-bg" ${g('bg')}>${it.art}</div>` : `<svg class="pst-motif" ${g('motif')} viewBox="0 0 100 100" aria-hidden="true">${motifOf(it)}</svg>`}
+  return `<div class="pst" data-edit-box>
+    ${it.art ? `<div class="pst-bg" ${g('bg')}>${it.art}</div>` : ''}
     <div class="shade"></div>
-    <svg class="pst-frame" viewBox="0 0 240 492" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M1 1H239V491H1Z" stroke-width="2"/>
-      <path d="M22 7H218A15 15 0 0 0 233 22V470A15 15 0 0 0 218 485H22A15 15 0 0 0 7 470V22A15 15 0 0 0 22 7Z"/>
-      <path d="M120 41q-26 0-42-9c-10-5-14 7-5 8 6 0 5-7 1-6M120 41q26 0 42-9c10-5 14 7 5 8-6 0-5-7-1-6M78 12q42 12 84 0" opacity=".9"/>
-      <path d="M8 8l9 3 3 9-9-3zM232 8l-9 3-3 9 9-3zM8 484l9-3 3-9-9 3zM232 484l-9-3-3-9 9 3zM120 36l3 5-3 5-3-5z" fill="var(--gold)" stroke="none"/>
-    </svg>
     <span class="pst-num"><span ${g('num')}>${num}</span></span>
     <div class="pst-meta">
       <h3 ${g('title')}>${it.title}</h3>
@@ -409,36 +315,32 @@ function posterHTML(it, num) {
   </div>`;
 }
 
-// 분야별 목록의 프로그램 한 줄: 왼쪽 정보 칸 + 색 띠(큰 영문 글자 · 선 그림 · 이름 · 설명)
+// 분야별 목록의 프로그램 한 줄: 왼쪽 정보 칸 + 오른쪽 가로 띠(이름 · 설명)
 function rowHTML(it, no) {
-  const g = part => `data-edit="r:${it.slug}:${part}" data-group="g:tile:${part}"`, art = motifOf(it);
-  return `<a class="tile" href="#p/${it.slug}" data-edit="card:${it.slug}" data-group="g:tile-card" style="--tint:${it.tint}">
-    <div class="t-info" ${g('info')}><b class="t-no">#${String(no).padStart(3, '0')}</b>
-      <dl><dt>이름</dt><dd>${it.title}</dd>${it.sub ? `<dt>종류</dt><dd>${it.sub}</dd>` : ''}<dt>상태</dt><dd>${it.status[1]}</dd></dl>
-      <svg class="t-thumb" viewBox="0 0 100 100" aria-hidden="true">${art}</svg></div>
+  const g = part => `data-edit="r:${it.slug}:${part}" data-group="g:tile:${part}"`;
+  return `<a class="tile" href="#p/${it.slug}" data-edit="card:${it.slug}" data-group="g:tile-card">
+    <div class="t-info" ${g('info')}><b class="t-no">${String(no).padStart(3, '0')}</b>
+      <dl><dt>이름</dt><dd>${it.title}</dd>${it.sub ? `<dt>종류</dt><dd>${it.sub}</dd>` : ''}<dt>상태</dt><dd>${it.status[1]}</dd></dl></div>
     <div class="t-ban">
-      <span class="t-word" ${g('word')} aria-hidden="true">${wordOf(it)}</span>
-      <svg class="t-art" ${g('motif')} viewBox="0 0 100 100" aria-hidden="true">${art}</svg>
       <div class="t-text"><h3 ${g('title')}>${it.title}</h3><p ${g('desc')}>${it.desc}</p></div>
     </div></a>`;
 }
 
 function render(cats) {
   $('#lineup-row').innerHTML = LINEUP.map((l, i) => `
-    <a class="poster" href="#p/${l.slug}" data-slug="${l.slug}" data-edit="card:${l.slug}" data-group="g:lineup-card">${posterHTML(items[l.slug], ROMAN[i])}</a>`).join('');
+    <a class="poster" href="#p/${l.slug}" data-slug="${l.slug}" data-edit="card:${l.slug}" data-group="g:lineup-card">${posterHTML(items[l.slug], String(i + 1).padStart(2, '0'))}</a>`).join('');
 
   const inLineup = new Set(LINEUP.map(l => l.slug)), cols = [[], []], tall = [0, 0]; let no = 0;
   for (const c of cats) {
     const rest = c.cards.filter(it => !inLineup.has(it.slug)); if (!rest.length) continue;
     const to = tall[0] <= tall[1] ? 0 : 1; tall[to] += rest.length + .6;   // 짧은 쪽 세로줄에 이어 붙임
     cols[to].push(`<section class="cat" id="${c.id}">
-      <span class="cat-ghost" aria-hidden="true">${rest.map(it => it.slug.replaceAll('-', ' ').toUpperCase()).join(' · ')}</span>
-      <div class="cat-head" data-edit="cat:${c.id}:head" data-group="g:cat-head"><span class="mono">${c.num}</span><h2>${c.name}</h2></div>
+      <div class="cat-head" data-edit="cat:${c.id}:head" data-group="g:cat-head"><span class="num">${c.num}</span><h2>${c.name}</h2></div>
       <p class="cat-desc" data-edit="cat:${c.id}:desc" data-group="g:cat-desc">${c.desc}</p>
       <div class="tiles">${rest.map(it => rowHTML(it, ++no)).join('')}</div>
     </section>`);
   }
-  $('#cats').innerHTML = `<h2 class="row-title" data-edit="cats:title">전체 작업 <span class="mono">BY CATEGORY</span></h2><div class="sheets">${cols.map(c => `<div>${c.join('')}</div>`).join('')}</div>`;
+  $('#cats').innerHTML = `<h2 class="row-title" data-edit="cats:title">전체 작업</h2><div class="sheets">${cols.map(c => `<div>${c.join('')}</div>`).join('')}</div>`;
   $('#topnav').innerHTML += cats.filter(c => $('#' + c.id)).map(c => `<a href="#${c.id}">${c.name}</a>`).join('');
 
   document.querySelectorAll('.poster').forEach(p => ['mouseenter', 'focus'].forEach(e => p.addEventListener(e, () => plaque(p.dataset.slug))));
@@ -455,7 +357,7 @@ function plaque(slug) {
   const first = plSlug === undefined; plSlug = slug;
   const it = items[slug], text = $('.pl-text');
   const fill = () => {
-    $('#bb-cat').textContent = it ? `${it.cat} · ${it.status[1]}` : 'LINEUP';
+    $('#bb-cat').textContent = it ? `${it.cat} · ${it.status[1]}` : '라인업';
     $('#bb-title').textContent = it ? it.title : '김민재의 프로그램';
     $('#bb-hook').textContent = it ? it.desc : '패널을 누르면 소개와 영상을 볼 수 있습니다';
     text.classList.remove('swap');
@@ -477,9 +379,8 @@ function stageHTML(it) {
   const iv = it.intro || {};
   if (iv.video) return `<video src="${iv.video}" poster="${iv.poster || ''}" autoplay muted loop playsinline></video>${iv.whole ? '' : '<button class="m-sound">🔇 소리 켜기</button>'}`;
   if (iv.slides) return iv.slides.map((s, i) => `<div class="slide${i ? '' : ' on'}" style="background-image:url('${s}')"></div>`).join('');
-  return `<div class="title-card" style="--t1:${it.tint};background:radial-gradient(120% 120% at 85% 0%, ${it.tint}, #000 65%)">
+  return `<div class="title-card">
     <span class="tc-note">임시 — 인트로 영상 제작 예정</span>
-    <svg class="tc-motif" viewBox="0 0 100 100" aria-hidden="true">${motifOf(it)}</svg>
     <div class="tc-big">${[...it.title].map((ch, i) => `<span style="animation-delay:${i * 70}ms">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('')}</div>
     <p class="tc-hook">${it.sub || it.cat}</p></div>`;
 }
@@ -616,7 +517,7 @@ function setL(k, v) { putL(k, v); applyLayout(); syncPanel(); }
 // '같은 줄 함께'와 관계없이 고른 객체만(개별 이름으로) 바뀐다.
 const pageRect = r => ({ x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height });
 function seenRect(el) {   // 눈에 보이는 범위: 글 객체는 줄 전체가 아니라 글자가 있는 곳만(글꼴 여백이 상자 위아래로 넘치는 만큼은 뺌)
-  if (!el.matches(BOX + ', .pst-bg, .pst-motif, .t-art, .plaque')) {
+  if (!el.matches(BOX + ', .pst-bg, .plaque')) {
     const g = document.createRange(); g.selectNodeContents(el);
     const r = g.getBoundingClientRect(), b = el.getBoundingClientRect(), top = Math.max(r.top, b.top);
     if (r.width) return new DOMRect(r.left, top, r.width, Math.min(r.bottom, b.bottom) - top);
@@ -671,7 +572,7 @@ function pxTo(el, px) {
   const p = el.parentElement; return px / ((p.getBoundingClientRect().width / p.offsetWidth) || 1);
 }
 
-const PART = { bg: '그림', motif: '그림', num: '번호', title: '제목', sub: '부제', info: '정보 칸', word: '큰 영문 글자', desc: '설명' };
+const PART = { bg: '그림', num: '번호', title: '제목', sub: '부제', info: '정보 칸', desc: '설명' };
 const FRONT = { top: '맨 위 글', plaque: '제목 판 전체', left: '왼쪽 아래 글', right: '오른쪽 아래 글' };
 const BB = { cat: '분류', title: '제목', hook: '소개 문장' };
 const LINE = { lineup: '라인업 패널 5개', tile: '아래 목록 전체' };
