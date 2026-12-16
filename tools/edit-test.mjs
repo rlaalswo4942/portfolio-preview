@@ -1,4 +1,4 @@
-// 편집자 모드 시험: Ctrl+E(한글 입력 상태 포함) · 같은 줄 함께 · 카드 크기 = 칸 크기(겹침 없음·안쪽 비례) · Enter 저장 ·
+// 편집자 모드 시험: Ctrl+E(한글 입력 상태 포함) · 같은 줄 함께 · 카드 크기 = 칸 크기(겹침 없음·안쪽 비례) · 가로·세로 따로 · Enter 저장 ·
 // 되돌리기 · 새로고침 유지 · 저장 안 하고 끌 때 물음 · 화면 폭(1440·960·390)이 달라도 같은 비율 · 끄면 링크 복귀
 // 사용: node tools/edit-test.mjs <새 빈 폴더>   (매번 새 폴더 — 브라우저 저장 내용이 남으면 결과가 달라짐, URL=… 로 주소 바꿈)
 import { spawn } from 'node:child_process';
@@ -76,6 +76,25 @@ const pb2 = await L('p:pia:bg');
 check('Shift+방향키', pb2.x > pb.x, `${pb.x} → ${pb2.x}`);
 await key('KeyZ', 'z', 2);
 check('Ctrl+Z', (await L('p:pia:bg')).x === pb.x);
+
+// 가로·세로 따로(흰 점): 부품(글자)·배경·버튼·카드 하나·카드 묶음. 시험 뒤 배치를 되돌려 아래 시험에 영향이 없게 한다
+const keep = await ev(`JSON.stringify(layout)`);
+const pick = async (sel, grp) => { await ev(`(()=>{document.querySelector('#ed-group').checked=${grp};const el=document.querySelector(${JSON.stringify(sel)});el.scrollIntoView({block:'center'});select(el)})()`); await sleep(120); };
+const pull = async (h, dx, dy) => { const q = await rect(h); await dragFrom(q.x + q.w / 2, q.y + q.h / 2, dx, dy); };
+for (const [name, q, grp] of [['제목', '[data-edit="p:pia:title"]', false], ['배경 그림', '[data-edit="p:pia:bg"]', false], ['버튼', '#bb-play', false], ['포스터 하나', '.poster:nth-child(5)', false], ['목록 카드 하나', '.tile', false], ['라인업 카드 묶음', '.poster:nth-child(1)', true], ['목록 카드 묶음', '.tile', true]]) {
+  await pick(q, grp);
+  const a = await rect(q); await pull('#ed-w', -24, 0); const b1 = await rect(q);
+  check(`가로만: ${name}`, b1.w < a.w - 10 && Math.abs(b1.h - a.h) < 1.5, `폭 ${a.w.toFixed(0)}→${b1.w.toFixed(0)} · 높이 ${a.h.toFixed(0)}→${b1.h.toFixed(0)}`);
+  await pick(q, grp);
+  const a2 = await rect(q); await pull('#ed-v', 0, 24); const c = await rect(q);
+  check(`세로만: ${name}`, c.h > a2.h + 10 && Math.abs(c.w - a2.w) < 1.5, `폭 ${a2.w.toFixed(0)}→${c.w.toFixed(0)} · 높이 ${a2.h.toFixed(0)}→${c.h.toFixed(0)}`);
+}
+check('패널에 가로·세로 %', (await ev(`+document.querySelector('#ed-sw').value < 100 && +document.querySelector('#ed-sh').value > 100`)));
+await ev(`(()=>{const i=document.querySelector('#ed-sw');i.value=120;i.dispatchEvent(new Event('change'))})()`);
+check('가로 120% 입력', (await L('g:tile-card')).w === 1.2);
+check('목록 카드 안 겹침', await ev(`(()=>{const t=[...document.querySelectorAll('.tiles')].map(g=>[...g.children].map(e=>e.getBoundingClientRect()));return t.every(g=>g.every((r,i)=>!i||r.left>=g[i-1].right-.5||r.top>=g[i-1].bottom-.5))})()`));
+await ev(`scrollTo(0,0)`); await sleep(200); await shot('t1b-wh');
+await ev(`(()=>{layout=JSON.parse(${JSON.stringify('KEEP')});applyLayout();select(null);scrollTo(0,0)})()`.replace('"KEEP"', JSON.stringify(keep)));
 
 // 저장 안 하고 끄면 물어봄(테스트는 '확인' = 저장)
 await key('KeyE', 'e', 2);

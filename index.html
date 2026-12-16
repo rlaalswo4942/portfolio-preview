@@ -50,8 +50,8 @@ a { color: inherit; }
 .lineup-wrap { position: relative; z-index: 2; margin-top: -54px; padding: 0 58px; }
 .row-title { font-size: 1.25rem; font-weight: 800; margin-bottom: .9rem; }
 .row-title .mono { font-size: .75rem; color: var(--text-3); margin-left: .5rem; font-weight: 400; }
-.lineup { display: grid; grid-template-columns: repeat(5, calc(15rem * var(--lineup-s, 1))); justify-content: start; gap: 1.1rem; padding: 1.4rem 0 2rem; }
-.poster { position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; text-decoration: none; background: #222; outline: none;
+.lineup { display: grid; grid-template-columns: repeat(5, calc(15rem * var(--lineup-s, 1) * var(--lineup-w, 1))); justify-content: start; align-items: start; gap: 1.1rem; padding: 1.4rem 0 2rem; }
+.poster { position: relative; aspect-ratio: calc(2 / 3 * var(--lineup-w, 1) / var(--lineup-h, 1)); border-radius: 10px; overflow: hidden; text-decoration: none; background: #222; outline: none;
   transition: transform .35s var(--ease), opacity .35s, box-shadow .35s, filter .35s; box-shadow: 0 6px 20px #0008; }
 /* 포스터: 부품(배경·그림·번호·상태·제목·부제)을 겹쳐 만든다. 부품마다 편집자 모드로 따로 옮기고 키울 수 있다.
    크기는 포스터 폭 기준(cqw)이라 큰 라인업 포스터와 작은 목록 포스터에서 비율이 같다. */
@@ -85,8 +85,8 @@ a { color: inherit; }
 .cat-head h2 { font-size: 1.3rem; font-weight: 800; }
 .cat-desc { color: var(--text-2); font-size: .92rem; margin: .3rem 0 1rem; }
 /* 라인업 5개 말고는 첫 시안(cb86be4)의 글자 카드(분야 색 띠 + 상태·제목·설명)로 — 2026-12-14 사용자 */
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(230px * var(--tile-s, 1)), 1fr)); gap: .9rem; }
-.tile { display: block; position: relative; padding: 1.1rem 1.1rem 1rem; min-height: 132px; border-radius: 8px; background: var(--panel); text-decoration: none; border: 1px solid #ffffff14; overflow: hidden;
+.tiles { display: grid; grid-template-columns: var(--tile-cols, repeat(auto-fill, minmax(calc(230px * var(--tile-s, 1)), 1fr))); gap: .9rem; }
+.tile { display: block; position: relative; padding: 1.1rem 1.1rem 1rem; min-height: calc(132px * var(--tile-h, 1)); border-radius: 8px; background: var(--panel); text-decoration: none; border: 1px solid #ffffff14; overflow: hidden;
   transition: transform .3s var(--ease), border-color .3s, background .3s, opacity .3s; }
 .tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--tint, #fff); opacity: .8; }
 .tile h3 { font-size: 1.02rem; font-weight: 700; margin: .55rem 0 .35rem; line-height: 1.35; }
@@ -108,6 +108,9 @@ body.editing .ed-mate { outline: 1px solid #ffd40099; outline-offset: 2px; }
 #ed-status.dirty { color: #ffd400; font-weight: 700; }
 #ed-box span { position: absolute; left: -2px; bottom: 100%; background: #ffd400; color: #111; font-size: 11px; font-weight: 700; padding: 1px 6px; white-space: nowrap; }
 #ed-h { position: absolute; right: -8px; bottom: -8px; width: 14px; height: 14px; background: #ffd400; border: 2px solid #111; border-radius: 50%; pointer-events: auto; cursor: nwse-resize; }
+#ed-w, #ed-v { position: absolute; width: 12px; height: 12px; background: #fff; border: 2px solid #111; border-radius: 3px; pointer-events: auto; }
+#ed-w { right: -8px; top: calc(50% - 6px); cursor: ew-resize; }
+#ed-v { left: calc(50% - 6px); bottom: -8px; cursor: ns-resize; }
 #ed-panel { position: fixed; right: 12px; top: 64px; z-index: 80; width: 360px; max-width: calc(100vw - 24px); background: #1b1b1f; border: 1px solid #ffd400; border-radius: 10px; padding: .8rem .9rem; font-size: .8rem; color: var(--text-2); box-shadow: 0 10px 40px #000a; user-select: none; }
 #ed-panel[hidden] { display: none; }
 #ed-panel b { color: #ffd400; font-size: .9rem; }
@@ -115,7 +118,7 @@ body.editing .ed-mate { outline: 1px solid #ffd40099; outline-offset: 2px; }
 #ed-panel.mini > :not(.head) { display: none; }
 #ed-name { color: var(--ink); font-weight: 700; margin: .45rem 0; min-height: 1.2em; }
 #ed-panel .row { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: .35rem 0; }
-#ed-panel input { width: 4.6rem; background: #000; color: #fff; border: 1px solid #444; border-radius: 4px; padding: .2rem .35rem; font: inherit; }
+#ed-panel input { width: 3.6rem; background: #000; color: #fff; border: 1px solid #444; border-radius: 4px; padding: .2rem .35rem; font: inherit; }
 #ed-panel button { background: #2a2a30; color: #fff; border: 1px solid #444; border-radius: 4px; padding: .3rem .55rem; font: inherit; cursor: pointer; }
 #ed-panel button:hover { border-color: #ffd400; }
 #ed-panel button.main { background: #ffd400; color: #111; border-color: #ffd400; font-weight: 700; }
@@ -231,7 +234,7 @@ body.editing .ed-mate { outline: 1px solid #ffd40099; outline-offset: 2px; }
 
 <p class="preview-flag">개편 시안 · 임시 사이트</p>
 
-<div id="ed-box"><span id="ed-label"></span><div id="ed-h" title="끌어서 크기 조절"></div></div>
+<div id="ed-box"><span id="ed-label"></span><div id="ed-w" title="끌어서 가로만 조절"></div><div id="ed-v" title="끌어서 세로만 조절"></div><div id="ed-h" title="끌어서 전체 크기 조절"></div></div>
 <div id="ed-panel" hidden>
   <div class="head"><b>편집자 모드</b> <span>· Ctrl+E로 끄기</span><span id="ed-status"></span><button id="ed-fold" title="접기/펴기">접기</button></div>
   <p id="ed-name">바꿀 객체를 누르세요</p>
@@ -239,8 +242,12 @@ body.editing .ed-mate { outline: 1px solid #ffd40099; outline-offset: 2px; }
   <div class="row">
     <label>X <input id="ed-x" type="number" step="1"></label>
     <label>Y <input id="ed-y" type="number" step="1"></label>
-    <label>크기 <input id="ed-s" type="number" step="5" min="10">%</label>
     <span id="ed-unit"></span>
+  </div>
+  <div class="row">
+    <label>전체 <input id="ed-s" type="number" step="5" min="10">%</label>
+    <label>가로 <input id="ed-sw" type="number" step="5" min="10">%</label>
+    <label>세로 <input id="ed-sh" type="number" step="5" min="10">%</label>
   </div>
   <div class="row">
     <button id="ed-parent">바깥 객체 선택</button>
@@ -252,7 +259,7 @@ body.editing .ed-mate { outline: 1px solid #ffd40099; outline-offset: 2px; }
     <button id="ed-resetall">전체 원래대로</button>
     <button id="ed-repo">저장소 기준으로</button>
   </div>
-  <p class="help">누르기 = 선택 · 끌기 = 이동 · 노란 점 끌기 = 크기 · 방향키 1px (Shift 10px) · + / − 크기 · Delete 원래대로 · Ctrl+Z 되돌리기 · Esc 선택 해제 · <b style="font-size:inherit">Enter = 저장</b><br>
+  <p class="help">누르기 = 선택 · 끌기 = 이동 · 노란 점 끌기 = 전체 크기 · 흰 점 끌기 = 가로만(오른쪽)·세로만(아래) · 방향키 1px (Shift 10px) · + / − 크기 · Delete 원래대로 · Ctrl+Z 되돌리기 · Esc 선택 해제 · <b style="font-size:inherit">Enter = 저장</b><br>
   '같은 줄 함께'가 켜져 있으면 라인업 포스터 5개(또는 아래 목록 포스터 전체)의 같은 부품이 함께 바뀝니다. 포스터 크기를 바꾸면 칸이 다시 배치되고 안쪽 부품도 같은 비율로 커지거나 줄어듭니다.<br>
   Enter로 저장한 내용은 이 브라우저에 남습니다. 모두에게 보이게 하려면 '파일로 저장' → layout.json을 저장소에 올립니다.</p>
 </div>
@@ -493,11 +500,12 @@ addEventListener('resize', fitPage);
 fitPage();
 
 // ── 편집자 모드 (Ctrl+E) ─────────────────────────────────────────
-// 객체(data-edit)마다 {x, y, s}를 CSS translate·scale로 덧입힌다(원래 배치·마우스 올림 효과는 그대로 둠).
+// 객체(data-edit)마다 {x, y, s, w, h}(s = 전체 크기, w·h = 가로·세로 추가 배율, 1이면 저장 안 함)를 CSS translate·scale로 덧입힌다(원래 배치·마우스 올림 효과는 그대로 둠).
 // 단위: 포스터 안 부품은 포스터 폭의 %(cqw), 나머지는 1440px 기준 화면의 px — 둘 다 화면 크기에 비례한다.
 // 같은 줄 묶음(data-group): '같은 줄 함께'가 켜져 있으면 묶음 이름으로 저장해 같은 줄 전체에 적용.
 //   최종 값 = 묶음 값 + 개별 값(크기는 곱). 포스터 카드 묶음의 크기는 scale 대신 칸 크기(--lineup-s, --tile-s)를 바꿔
 //   칸이 다시 배치되고, 안쪽 부품(cqw)도 같은 비율로 커지거나 줄어든다.
+// 가로·세로(w, h): 카드·버튼·배경 그림은 찌그러지지 않게 실제 상자 크기를 바꾸고(BOX), 나머지(글자·그림)는 scale로 늘인다.
 // 저장: Enter → 이 브라우저(localStorage). '파일로 저장'한 layout.json을 저장소에 올리면 모두에게 적용.
 const LKEY = 'pp-layout';
 const SIZE_VAR = { 'g:lineup-card': '--lineup-s', 'g:tile-card': '--tile-s' };
@@ -511,24 +519,44 @@ async function loadLayout() {
 }
 const boxOf = el => el.parentElement.closest('[data-edit-box]');
 const unitOf = el => boxOf(el) ? 'cqw' : 'px';
-const get = k => ({ x: 0, y: 0, s: 1, ...layout[k] });
+const get = k => ({ x: 0, y: 0, s: 1, w: 1, h: 1, ...layout[k] });
+const BOX = '.poster, .tile, .btn';
 const r1 = v => Math.round(v * 10) / 10;
 const grouping = () => $('#ed-group').checked;
 const keyOf = el => grouping() && el.dataset.group ? el.dataset.group : el.dataset.edit;   // 지금 고치는 저장 이름
 const dirty = () => JSON.stringify(layout) !== saved;
 function applyLayout() {
+  const root = document.documentElement.style, card = get('g:lineup-card'), tile = get('g:tile-card'), boxes = [];
+  for (const [g, name] of Object.entries(SIZE_VAR)) root.setProperty(name, layout[g]?.s ?? 1);
+  root.setProperty('--lineup-w', card.w); root.setProperty('--lineup-h', card.h);
+  root.setProperty('--tile-h', tile.h);
+  root.removeProperty('--tile-cols');
+  const t0 = tile.w !== 1 && document.querySelector('.tile');
+  if (t0) { t0.style.width = ''; root.setProperty('--tile-cols', `repeat(auto-fill, ${r1(parseFloat(getComputedStyle(t0).width) * tile.w)}px)`); }
   document.querySelectorAll('[data-edit]').forEach(el => {
     const g = el.dataset.group ? layout[el.dataset.group] : null, v = layout[el.dataset.edit], u = unitOf(el);
-    const x = r1((g?.x || 0) + (v?.x || 0)), y = r1((g?.y || 0) + (v?.y || 0));
-    const s = (SIZE_VAR[el.dataset.group] ? 1 : g?.s ?? 1) * (v?.s ?? 1);
+    const x = r1((g?.x || 0) + (v?.x || 0)), y = r1((g?.y || 0) + (v?.y || 0)), inVar = SIZE_VAR[el.dataset.group];
+    const s = (inVar ? 1 : g?.s ?? 1) * (v?.s ?? 1), w = (inVar ? 1 : g?.w ?? 1) * (v?.w ?? 1), h = (inVar ? 1 : g?.h ?? 1) * (v?.h ?? 1);
+    const bg = el.matches('.pst-bg'), box = el.matches(BOX);
     el.style.translate = x || y ? `${x}${u} ${y}${u}` : '';
-    el.style.scale = s !== 1 ? s : '';
+    el.style.scale = bg || box ? (s !== 1 ? s : '') : s * w !== 1 || s * h !== 1 ? `${s * w} ${s * h}` : '';
+    if (bg) el.style.inset = w !== 1 || h !== 1 ? `${(1 - h) * 50}% ${(1 - w) * 50}%` : '';
+    if (box) { for (const q of ['width', 'height', 'minHeight', 'alignSelf', 'padding', 'justifyContent']) el.style[q] = ''; if (w !== 1 || h !== 1) boxes.push([el, w, h]); }
   });
-  for (const [g, name] of Object.entries(SIZE_VAR)) document.documentElement.style.setProperty(name, layout[g]?.s ?? 1);
+  // 원래 크기를 모두 잰 다음 바꾼다(#page는 1440 기준 고정이라 px로 적어도 화면마다 비율이 같다)
+  boxes.map(([el, w, h]) => { const c = getComputedStyle(el); return [el, parseFloat(c.width) * w, parseFloat(c.height) * h]; }).forEach(([el, w, h]) => {
+    el.style.width = w + 'px'; el.style.alignSelf = 'start';
+    if (el.matches('.tile')) el.style.minHeight = h + 'px';   // 글이 잘리지 않게 글 높이보다 작아지지는 않음
+    else el.style.height = h + 'px';
+    if (el.matches('.btn')) { el.style.padding = 0; el.style.justifyContent = 'center'; }
+  });
 }
-function setL(k, v) {
-  v = { x: r1(v.x), y: r1(v.y), s: Math.max(.1, Math.round(v.s * 100) / 100) };
-  if (!v.x && !v.y && v.s === 1) delete layout[k]; else layout[k] = v;
+const pct = v => Math.max(.1, Math.round(v * 100) / 100);
+function setL(k, { x, y, s, w = 1, h = 1 }) {
+  const v = { x: r1(x), y: r1(y), s: pct(s) };
+  if (pct(w) !== 1) v.w = pct(w);
+  if (pct(h) !== 1) v.h = pct(h);
+  if (!v.x && !v.y && v.s === 1 && !v.w && !v.h) delete layout[k]; else layout[k] = v;
   applyLayout(); syncPanel();
 }
 function save() {   // Enter
@@ -566,13 +594,14 @@ function label(k) {
   if (a === 'cats') return '전체 작업 제목';
   return k;
 }
+const ED_IN = ['#ed-x', '#ed-y', '#ed-s', '#ed-sw', '#ed-sh'];
 function select(el) { sel = el; syncPanel(); }
 function syncPanel() {
   const on = !!sel, k = on ? keyOf(sel) : '', v = get(k);
   $('#ed-name').textContent = on ? label(k) : '바꿀 객체를 누르세요';
   $('#ed-label').textContent = on ? label(k) : '';
-  for (const id of ['#ed-x', '#ed-y', '#ed-s']) $(id).disabled = !on;
-  if (on && document.activeElement?.tagName !== 'INPUT') { $('#ed-x').value = v.x; $('#ed-y').value = v.y; $('#ed-s').value = Math.round(v.s * 100); }
+  for (const id of ED_IN) $(id).disabled = !on;
+  if (on && document.activeElement?.tagName !== 'INPUT') { $('#ed-x').value = v.x; $('#ed-y').value = v.y; $('#ed-s').value = Math.round(v.s * 100); $('#ed-sw').value = Math.round(v.w * 100); $('#ed-sh').value = Math.round(v.h * 100); }
   $('#ed-unit').textContent = on ? (unitOf(sel) === 'cqw' ? '(포스터 폭의 %)' : '(1440 기준 px)') : '';
   const st = $('#ed-status');
   if (Date.now() >= (toast.until || 0)) { st.textContent = dirty() ? '● 저장 안 됨 — Enter로 저장' : '저장됨'; st.classList.toggle('dirty', dirty()); }
@@ -614,6 +643,10 @@ document.addEventListener('pointerdown', e => {
     const k = keyOf(sel), v0 = get(k), r = sel.getBoundingClientRect(), base = (r.width + r.height) / 2;
     return drag(e, (dx, dy) => setL(k, { ...v0, s: v0.s * (1 + (dx + dy) / base) }));
   }
+  if ((e.target.id === 'ed-w' || e.target.id === 'ed-v') && sel) {   // 흰 점: 가로만 / 세로만
+    const k = keyOf(sel), v0 = get(k), r = sel.getBoundingClientRect(), f = sel.matches(BOX) ? 1 : 2;   // 가운데를 기준으로 늘어나는 객체는 2배라야 점이 커서를 따라온다
+    return drag(e, e.target.id === 'ed-w' ? dx => setL(k, { ...v0, w: v0.w * (1 + f * dx / r.width) }) : (dx, dy) => setL(k, { ...v0, h: v0.h * (1 + f * dy / r.height) }));
+  }
   const el = e.target.closest('[data-edit]');
   select(el);
   if (!el) return;
@@ -625,7 +658,7 @@ document.addEventListener('click', e => {   // 편집 중에는 링크·창 열�
 }, true);
 function applyInputs() {
   if (!sel) return; snap();
-  setL(keyOf(sel), { x: +$('#ed-x').value || 0, y: +$('#ed-y').value || 0, s: (+$('#ed-s').value || 100) / 100 });
+  setL(keyOf(sel), { x: +$('#ed-x').value || 0, y: +$('#ed-y').value || 0, s: (+$('#ed-s').value || 100) / 100, w: (+$('#ed-sw').value || 100) / 100, h: (+$('#ed-sh').value || 100) / 100 });
 }
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyE') { e.preventDefault(); toggleEdit(); return; }   // 한글 입력 상태에서도 되게 code로 봄
@@ -642,7 +675,7 @@ addEventListener('keydown', e => {
   else if (e.key === '-') { snap(); setL(k, { ...v, s: v.s - .05 }); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); snap(); setL(k, { x: 0, y: 0, s: 1 }); }
 });
-for (const id of ['#ed-x', '#ed-y', '#ed-s']) $(id).addEventListener('change', applyInputs);
+for (const id of ED_IN) $(id).addEventListener('change', applyInputs);
 $('#ed-group').onchange = syncPanel;
 $('#ed-parent').onclick = () => { const p = sel?.parentElement.closest('[data-edit]'); if (p) select(p); };
 $('#ed-reset').onclick = () => { if (sel) { snap(); setL(keyOf(sel), { x: 0, y: 0, s: 1 }); } };
