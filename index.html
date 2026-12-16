@@ -265,7 +265,7 @@ const LINEUP = [
   { slug: 'pia', title: 'Pia', sub: '음성 어시스턴트', poster: BASE + 'assets/img/pia/01-live.webp', tint: '#2048ff',
     intro: { video: BASE + 'assets/video/pia/hud-demo.mp4', poster: BASE + 'assets/video/pia/hud-demo-poster.webp' } },
   { slug: 'bbibot', title: '삐봇', sub: '바탕화면 정리 캐릭터', poster: 'bbibot.webp', tint: '#ff7a00' },   // 스토어 등록용 실제 앱 화면(파일을 나르는 삐봇)
-  { slug: 'escape-room', title: '잃어버린 조각', sub: '3D 방탈출', poster: BASE + 'assets/img/escape-room/s01.webp', tint: '#a8743a',
+  { slug: 'escape-room', title: '잃어버린 조각', sub: '3D 방탈출', poster: 'escape-room.webp', hero: BASE + 'assets/img/escape-room/s01.webp', tint: '#a8743a',
     intro: { slides: [1, 2, 3, 4, 5].map(n => `${BASE}assets/img/escape-room/s0${n}.webp`) } },
   { slug: 'study-frame', title: '스터디 프레임', sub: '학습 사이트 엔진', poster: 'study-frame.png', tint: '#2f8f68',
     intro: { slides: ['study-frame.png'] } },
@@ -340,7 +340,8 @@ async function load() {
 }
 
 const statusHTML = s => `<span class="status ${s[0]}">${s[1]}</span>`;
-const artBG = it => it.poster ? `url("${it.poster}")` : `radial-gradient(120% 90% at 80% 10%, ${it.tint}, #0b0b0c 70%)`;
+// 위 큰 화면 배경: hero(가로용)가 있으면 그것, 없으면 포스터
+const artBG = it => it.hero || it.poster ? `url("${it.hero || it.poster}")` : `radial-gradient(120% 90% at 80% 10%, ${it.tint}, #0b0b0c 70%)`;
 
 // 포스터 한 장. data-edit = 편집자 모드에서 고를 수 있는 객체 이름(작품마다 따로 저장됨)
 // line = 'lineup' | 'tile' — 같은 줄의 같은 부품끼리 data-group으로 묶여 함께 바뀐다.

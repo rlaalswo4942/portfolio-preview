@@ -56,7 +56,7 @@ demo/preview-demo.mp4 시연 영상 (약 25초, 1920×1080)
 |---|---|---|---|
 | 01 | Pia (`pia`) | 실제 화면 | 실제 영상 hud-demo.mp4 |
 | 02 | 삐봇 (`bbibot`) | 실제 앱 화면 `bbibot.webp`(스토어 등록용 스크린샷 '파일을 나르는 삐봇'을 2:3으로 자르고 바닥색을 아래로 늘림, 원본: 바탕화면 정리/폴더/삐봇 등록용/02_스크린샷) | **임시**(제목 애니메이션) |
-| 03 | 잃어버린 조각 (`escape-room`) | 실제 화면 | 사진 5장 넘김 |
+| 03 | 잃어버린 조각 (`escape-room`) | `escape-room.webp` — 포폴 `s01.webp`를 자르지 않고 2:3 캔버스(같은 배경색)에 얹어 방 전체가 보임(2026-12-17 사용자). 위 큰 화면은 `hero`로 원본 `s01.webp` | 사진 5장 넘김 |
 | 04 | 스터디 프레임 (`study-frame`) | 사이트 캡처 | 캡처 1장 |
 | 05 | 보조 뇌 (`brain-axiom` 상세 페이지 사용) | `brain-assist.webp` — 뇌 모형 렌더(brain_model, 엔진 신호 색 · 피아_공모전영상/영상_테스트/원본/brain/f0380.png) 위에 2026-12-14 이 저장소 작업 때 실제로 나온 보조 뇌 check·log 출력 터미널을 겹침(원본 `tools/brain-assist-poster.html`, 크롬 800×1200 캡처) | 사진 1장 `brain-assist-stage.webp`(같은 재료 가로 16:9, 원본 `tools/brain-assist-stage.html` — 뇌는 f0380 전체 프레임을 1920 폭으로 씀) |
 
