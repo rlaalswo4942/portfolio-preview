@@ -130,6 +130,7 @@ body.editing .ed-mate { outline: 1px solid #ffd40099; outline-offset: 2px; }
 .m-stage { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
 .m-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
 .m-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, var(--panel) 0%, #0000 40%); }
+.m-stage.whole::after { background: linear-gradient(0deg, var(--panel) 0%, #0000 14%); }
 .m-sound { position: absolute; right: 1rem; bottom: 1rem; z-index: 3; border: 1px solid #fff8; background: #0008; color: #fff; padding: .4rem .8rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .8rem; }
 .slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s; }
 .slide.on { opacity: 1; }   /* 확대 효과(Ken Burns)는 뺌 — 인트로 영상을 따로 만들 때까지 사진은 그대로 보여 줌(2026-12-15 사용자 지시) */
@@ -260,13 +261,13 @@ body.editing .ed-mate { outline: 1px solid #ffd40099; outline-offset: 2px; }
 // 내용·사진·영상은 지금 운영 중인 포폴 사이트에서 그대로 불러온다(같은 내용을 두 곳에 두지 않기 위해).
 const BASE = 'https://rlaalswo4942.github.io/portfolio-site/';
 // 1차 라인업. 순서·구성은 이 배열만 바꾸면 된다.
-// intro: video(실제 영상) / slides(사진, 여러 장이면 3.6초마다 넘김 — 확대 효과 없음) / 없으면 제목 애니메이션(영상 제작 전 임시)
+// intro: video(실제 영상, whole: true면 소리 없는 영상 — 소리 버튼 없음 + 아래 그라데이션을 얇게 해 장면 전체가 보임) / slides(사진, 여러 장이면 3.6초마다 넘김 — 확대 효과 없음) / 없으면 제목 애니메이션(영상 제작 전 임시)
 const LINEUP = [
   { slug: 'pia', title: 'Pia', sub: '음성 어시스턴트', poster: BASE + 'assets/img/pia/01-live.webp', tint: '#2048ff',
     intro: { video: BASE + 'assets/video/pia/hud-demo.mp4', poster: BASE + 'assets/video/pia/hud-demo-poster.webp' } },
   { slug: 'bbibot', title: '삐봇', sub: '바탕화면 정리 캐릭터', poster: 'bbibot.webp', tint: '#ff7a00' },   // 스토어 등록용 실제 앱 화면(파일을 나르는 삐봇)
   { slug: 'escape-room', title: '잃어버린 조각', sub: '3D 방탈출', poster: 'escape-room.webp', hero: BASE + 'assets/img/escape-room/s01.webp', tint: '#a8743a',
-    intro: { slides: [1, 2, 3, 4, 5].map(n => `${BASE}assets/img/escape-room/s0${n}.webp`) } },
+    intro: { video: 'escape-room-spin.mp4', poster: 'escape-room-spin-poster.webp', whole: true } },   // 실제 게임 S01~S05가 한 바퀴씩(tools/escape-spin.mjs)
   { slug: 'study-frame', title: '스터디 프레임', sub: '학습 사이트 엔진', poster: 'study-frame.png', tint: '#2f8f68',
     intro: { slides: ['study-frame.png'] } },
   { slug: 'brain-axiom', title: '보조 뇌', sub: 'AI 작업 완료 전 점검', poster: 'brain-assist.webp', tint: '#2f6fff',
@@ -411,7 +412,7 @@ function route() { const m = location.hash.match(/^#p\/([\w-]+)$/); m && items[m
 
 function stageHTML(it) {
   const iv = it.intro || {};
-  if (iv.video) return `<video src="${iv.video}" poster="${iv.poster || ''}" autoplay muted loop playsinline></video><button class="m-sound">🔇 소리 켜기</button>`;
+  if (iv.video) return `<video src="${iv.video}" poster="${iv.poster || ''}" autoplay muted loop playsinline></video>${iv.whole ? '' : '<button class="m-sound">🔇 소리 켜기</button>'}`;
   if (iv.slides) return iv.slides.map((s, i) => `<div class="slide${i ? '' : ' on'}" style="background-image:url('${s}')"></div>`).join('');
   return `<div class="title-card" style="--t1:${it.tint};background:radial-gradient(120% 120% at 85% 0%, ${it.tint}, #000 65%)">
     <span class="tc-note">임시 — 인트로 영상 제작 예정</span>
@@ -425,6 +426,7 @@ async function openModal(slug) {
   const wasOpen = !modal.hidden;
   modal.hidden = false; document.body.style.overflow = 'hidden'; modal.scrollTop = 0;
   $('#m-stage').innerHTML = stageHTML(it);
+  $('#m-stage').classList.toggle('whole', !!it.intro?.whole);
   $('#m-tags').innerHTML = `${it.cat} · ${statusHTML(it.status)}`;
   $('#m-title').textContent = it.title + (it.sub ? ` — ${it.sub}` : '');
   $('#m-hook').textContent = it.desc;
