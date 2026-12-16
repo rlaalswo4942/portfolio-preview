@@ -33,26 +33,26 @@ const waitPage = async () => { for (let i = 0; i < 60 && !(await ev(`document.qu
 await cdp('Runtime.enable'); await cdp('Page.enable');
 await size(1440);
 await cdp('Page.navigate', { url: URL }); await waitPage();
-check('포스터 5개(라인업만) + 글자 카드 25개', (await ev(`document.querySelectorAll('.pst').length`)) === 5 && (await ev(`document.querySelectorAll('.tile').length`)) === 25);
+check('패널 5개(라인업) + 목록 25줄', (await ev(`document.querySelectorAll('.pst').length`)) === 5 && (await ev(`document.querySelectorAll('.tile').length`)) === 25);
 
 await key('KeyE', 'ㄷ', 2);
 check('Ctrl+E 켜짐(한글 입력 상태)', await ev(`document.body.classList.contains('editing')`));
 
-// 같은 줄 함께: 보조 뇌(라인업 05) 제목을 끌면 라인업 5개 제목이 같이 움직이고, 아래 목록 제목은 그대로
-const t = await rect('[data-edit="p:brain-axiom:title"]');
+// 같은 줄 함께: Pia 제목을 끌면(오른쪽 패널들은 편집 창에 가려질 수 있음) 라인업 5개 제목이 같이 움직이고, 아래 목록 제목은 그대로
+const t = await rect('[data-edit="p:pia:title"]');
 await dragFrom(t.x + 20, t.y + t.h / 2, 30, -20);
 const gt = await L('g:lineup:title');
 check('함께: 라인업 제목 묶음에 저장', gt && gt.x > 0 && gt.y < 0, JSON.stringify(gt));
 const tr = await ev(`[...document.querySelectorAll('.lineup [data-group="g:lineup:title"]')].map(e=>e.style.translate)`);
 check('함께: 라인업 제목 5개 같이 이동', tr.length === 5 && tr.every(v => v && v === tr[0]), tr[0]);
-check('함께: 아래 목록 제목은 그대로', (await ev(`document.querySelector('.tiles h3').style.translate`)) === '');
-check('Enter 전에는 저장 안 됨', (await ev(`localStorage.getItem('pp-layout')`)) === null && (await ev(`document.querySelector('#ed-status').textContent`)).includes('저장 안 됨'));
+check('함께: 아래 목록 제목은 그대로', (await ev(`document.querySelector('.t-text h3').style.translate`)) === '');
+check('Enter 전에는 저장 안 됨', (await ev(`localStorage.getItem('pp-layout-2')`)) === null && (await ev(`document.querySelector('#ed-status').textContent`)).includes('저장 안 됨'));
 await key('Enter', 'Enter');
-check('Enter로 저장', (await ev(`localStorage.getItem('pp-layout')`) || '').includes('g:lineup:title'));
+check('Enter로 저장', (await ev(`localStorage.getItem('pp-layout-2')`) || '').includes('g:lineup:title'));
 
 // 카드 크기 = 칸 크기: 카드 전체를 골라 노란 점을 끌면 5개가 같이 바뀌고 겹치지 않으며 안쪽 글씨도 같은 비율
 await ev(`document.querySelector('#ed-parent').click()`);
-check('바깥 객체 = 라인업 카드 묶음', (await ev(`document.querySelector('#ed-name').textContent`)).includes('라인업 포스터 5개'));
+check('바깥 객체 = 라인업 카드 묶음', (await ev(`document.querySelector('#ed-name').textContent`)).includes('라인업 패널 5개'));
 const w0 = (await rect('.lineup .poster')).w, f0 = await ev(`parseFloat(getComputedStyle(document.querySelector('.lineup .pst h3')).fontSize)`);
 const h = await rect('#ed-h');
 await dragFrom(h.x + 7, h.y + 7, -40, -40);
@@ -81,7 +81,7 @@ check('Ctrl+Z', (await L('p:pia:bg')).x === pb.x);
 const keep = await ev(`JSON.stringify(layout)`);
 const pick = async (sel, grp) => { await ev(`(()=>{document.querySelector('#ed-group').checked=${grp};const el=document.querySelector(${JSON.stringify(sel)});el.scrollIntoView({block:'center'});select(el)})()`); await sleep(120); };
 const pull = async (h, dx, dy) => { const q = await rect(h); await dragFrom(q.x + q.w / 2, q.y + q.h / 2, dx, dy); };
-for (const [name, q, grp] of [['제목', '[data-edit="p:pia:title"]', false], ['배경 그림', '[data-edit="p:pia:bg"]', false], ['버튼', '#bb-play', false], ['포스터 하나', '.poster:nth-child(5)', false], ['목록 카드 하나', '.tile', false], ['라인업 카드 묶음', '.poster:nth-child(1)', true], ['목록 카드 묶음', '.tile', true]]) {
+for (const [name, q, grp] of [['제목', '[data-edit="p:pia:title"]', false], ['배경 그림', '[data-edit="p:pia:bg"]', false], ['패널 하나', '.poster:nth-child(2)', false], ['목록 큰 글자', '.t-word', false], ['목록 한 줄', '.tile', false], ['라인업 카드 묶음', '.poster:nth-child(1)', true], ['목록 줄 묶음', '.tile', true]]) {
   await pick(q, grp);
   const a = await rect(q); await pull('#ed-w', -24, 0); const b1 = await rect(q);
   check(`가로만: ${name}`, b1.w < a.w - 10 && Math.abs(b1.h - a.h) < 1.5, `폭 ${a.w.toFixed(0)}→${b1.w.toFixed(0)} · 높이 ${a.h.toFixed(0)}→${b1.h.toFixed(0)}`);
@@ -92,7 +92,7 @@ for (const [name, q, grp] of [['제목', '[data-edit="p:pia:title"]', false], ['
 check('패널에 가로·세로 %', (await ev(`+document.querySelector('#ed-sw').value < 100 && +document.querySelector('#ed-sh').value > 100`)));
 await ev(`(()=>{const i=document.querySelector('#ed-sw');i.value=120;i.dispatchEvent(new Event('change'))})()`);
 check('가로 120% 입력', (await L('g:tile-card')).w === 1.2);
-check('목록 카드 안 겹침', await ev(`(()=>{const t=[...document.querySelectorAll('.tiles')].map(g=>[...g.children].map(e=>e.getBoundingClientRect()));return t.every(g=>g.every((r,i)=>!i||r.left>=g[i-1].right-.5||r.top>=g[i-1].bottom-.5))})()`));
+check('목록 줄 안 겹침', await ev(`(()=>{const t=[...document.querySelectorAll('.tiles')].map(g=>[...g.children].map(e=>e.getBoundingClientRect()));return t.every(g=>g.every((r,i)=>!i||r.left>=g[i-1].right-.5||r.top>=g[i-1].bottom-.5))})()`));
 await ev(`scrollTo(0,0)`); await sleep(200); await shot('t1b-wh');
 await ev(`(()=>{layout=JSON.parse(${JSON.stringify(keep)});applyLayout();select(null);scrollTo(0,0)})()`);
 
@@ -114,34 +114,34 @@ await pull('#ed-w', -80, 0); const m2 = await rs(P), fw = m2[0].w / m0[0].w;
 check('함께: 가로만', fw < .95 && same3(m0, m2, fw, 1), `가로 ${fw.toFixed(3)}`);
 await key('KeyZ', 'z', 2); await pull('#ed-v', 0, -40); const m3 = await rs(P), fh = m3[0].h / m0[0].h;
 check('함께: 세로만', fh < .95 && same3(m0, m3, 1, fh), `세로 ${fh.toFixed(3)}`);
-await key('KeyZ', 'z', 2); await mouse('mouseMoved', m0[1].x + 40, m0[1].y + 60); await sleep(700);   // 올린 작품으로 위 큰 화면이 바뀌며 높이가 1px 달라질 수 있어, 바뀐 뒤부터 잰다
+await key('KeyZ', 'z', 2); await mouse('mouseMoved', m0[1].x + 40, m0[1].y + 60); await sleep(700);   // 올린 작품으로 제목 판 글이 바뀐 뒤부터 잰다
 const m5 = await rs(P); await dragFrom(m0[1].x + 40, m0[1].y + 60, 25, 15); const m4 = await rs(P);
 check('함께: 끌어서 이동', m4.every((r, i) => Math.abs(r.x - m5[i].x - 25) < 1 && Math.abs(r.y - m5[i].y - 15) < 1), m4.map((r, i) => `${(r.x - m5[i].x).toFixed(1)},${(r.y - m5[i].y).toFixed(1)}`).join(' '));
 await ev(`(()=>{const i=document.querySelector('#ed-s');i.focus();i.value=80;i.blur();i.dispatchEvent(new Event('change'))})()`);
 check('함께: 전체 80% 입력', same3(m4, await rs(P), .8, .8) && (await ev(`document.querySelector('#ed-s').value`)) === '100');
-// 크기가 서로 다른 글 객체: 제목 줄 오른쪽 빈 곳에서 시작
+// 크기가 서로 다른 객체: 제목 판과 양옆 글을 아래 빈 곳에서 한꺼번에
 await ev(`layout=JSON.parse(${JSON.stringify(keep)});applyLayout();select(null)`);
-const B = ['#bb-title', '#bb-sub', '#bb-hook', '#bb-play'], bp = await rect('#bb-play'), bt = await rect('#bb-title');
-await dragFrom(700, bt.y - 4, 30 - 700, bp.y + bp.h + 6 - (bt.y - 4));
-check('빈 곳 끌기: 위 큰 화면 글 4개', (await many()).join() === 'bb:title,bb:sub,bb:hook,bb:play', (await many()).join());
+const B = ['[data-edit="front:left"]', '.plaque', '[data-edit="front:right"]'], pq = await rect('.plaque');
+await dragFrom(130, pq.y + pq.h + 12, 1180, -(pq.h + 24));
+check('빈 곳 끌기: 제목 판과 양옆 글 3개', (await many()).sort().join() === 'front:left,front:plaque,front:right', (await many()).join());
 const t0 = await rs(B); await pull('#ed-h', -80, -50); const t1 = await rs(B), ft = t1[0].w / t0[0].w;
-check('함께: 글도 크기·간격 같은 비율', ft < .95 && same3(t0, t1, ft, ft), `비율 ${t1.map((r, i) => (r.w / t0[i].w).toFixed(3)).join(',')}`);
+check('함께: 다른 종류도 크기·간격 같은 비율', ft < .95 && same3(t0, t1, ft, ft), `비율 ${t1.map((r, i) => (r.w / t0[i].w).toFixed(3)).join(',')}`);
 await key('Delete', 'Delete');
 check('함께: Delete 원래대로', same3(t0, await rs(B), 1, 1));
-await mouse('mousePressed', 700, 250); await mouse('mouseReleased', 700, 250); await sleep(150);
+await mouse('mousePressed', 20, 400); await mouse('mouseReleased', 20, 400); await sleep(150);
 check('빈 곳 누르면 선택 해제', (await ev(`multi.length === 0 && sel === null`)));
 await ev(`(()=>{layout=JSON.parse(${JSON.stringify(keep)});applyLayout();select(null);document.querySelector('#ed-group').checked=false})()`);
 
 // 저장 안 하고 끄면 물어봄(테스트는 '확인' = 저장)
 await key('KeyE', 'e', 2);
-check('저장 안 하고 끌 때 물음', dialogs === 1 && (await ev(`localStorage.getItem('pp-layout')`)).includes('p:pia:bg'));
+check('저장 안 하고 끌 때 물음', dialogs === 1 && (await ev(`localStorage.getItem('pp-layout-2')`)).includes('p:pia:bg'));
 
 // 새로고침 후 유지
 await cdp('Page.reload'); await sleep(500); await waitPage();
-check('새로고침 후 유지', !!(await ev(`document.querySelector('[data-edit="p:brain-axiom:title"]').style.translate`)) && (await ev(`getComputedStyle(document.documentElement).getPropertyValue('--lineup-s')`)).trim() === String(gc.s));
+check('새로고침 후 유지', !!(await ev(`document.querySelector('[data-edit="p:pia:title"]').style.translate`)) && (await ev(`getComputedStyle(document.documentElement).getPropertyValue('--lineup-s')`)).trim() === String(gc.s));
 
 // 화면 폭이 달라도 같은 비율
-const ratio = async () => ev(`(()=>{const W=document.documentElement.clientWidth,p=document.querySelector('.lineup .poster:nth-child(3)').getBoundingClientRect(),t=document.querySelector('[data-edit="p:brain-axiom:title"]').getBoundingClientRect(),b=document.querySelector('#bb-play').getBoundingClientRect();return [p.left/W,p.top/W,p.width/W,t.left/W,t.top/W,b.left/W,b.top/W]})()`);
+const ratio = async () => ev(`(()=>{const W=document.documentElement.clientWidth,p=document.querySelector('.lineup .poster:nth-child(3)').getBoundingClientRect(),t=document.querySelector('[data-edit="p:pia:title"]').getBoundingClientRect(),b=document.querySelector('.plaque').getBoundingClientRect();return [p.left/W,p.top/W,p.width/W,t.left/W,t.top/W,b.left/W,b.top/W]})()`);
 await sleep(300); const r1440 = await ratio(); await shot('t2-1440');
 await size(960); const r960 = await ratio(); await shot('t3-960');
 await size(390); const r390 = await ratio(); await shot('t4-390');
