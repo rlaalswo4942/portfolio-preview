@@ -1,4 +1,4 @@
-// 편집자 모드 시험: Ctrl+E(한글 입력 상태 포함) · 같은 줄 함께 · 카드 크기 = 칸 크기(겹침 없음·안쪽 비례) · 가로·세로 따로 · Enter 저장 ·
+// 편집자 모드 시험: Ctrl+E(한글 입력 상태 포함) · 같은 줄 함께 · 카드 크기 = 칸 크기(겹침 없음·안쪽 비례) · 가로·세로 따로 · 빈 곳 끌어 여러 개 · Enter 저장 ·
 // 되돌리기 · 새로고침 유지 · 저장 안 하고 끌 때 물음 · 화면 폭(1440·960·390)이 달라도 같은 비율 · 끄면 링크 복귀
 // 사용: node tools/edit-test.mjs <새 빈 폴더>   (매번 새 폴더 — 브라우저 저장 내용이 남으면 결과가 달라짐, URL=… 로 주소 바꿈)
 import { spawn } from 'node:child_process';
@@ -94,7 +94,43 @@ await ev(`(()=>{const i=document.querySelector('#ed-sw');i.value=120;i.dispatchE
 check('가로 120% 입력', (await L('g:tile-card')).w === 1.2);
 check('목록 카드 안 겹침', await ev(`(()=>{const t=[...document.querySelectorAll('.tiles')].map(g=>[...g.children].map(e=>e.getBoundingClientRect()));return t.every(g=>g.every((r,i)=>!i||r.left>=g[i-1].right-.5||r.top>=g[i-1].bottom-.5))})()`));
 await ev(`scrollTo(0,0)`); await sleep(200); await shot('t1b-wh');
-await ev(`(()=>{layout=JSON.parse(${JSON.stringify('KEEP')});applyLayout();select(null);scrollTo(0,0)})()`.replace('"KEEP"', JSON.stringify(keep)));
+await ev(`(()=>{layout=JSON.parse(${JSON.stringify(keep)});applyLayout();select(null);scrollTo(0,0)})()`);
+
+// 빈 곳 끌어 여러 개 선택 → 같은 비율로 함께
+await ev(`document.querySelector('#ed-group').checked=true`);   // 켜져 있어도 고른 것만 바뀌어야 한다
+const many = () => ev(`multi.map(m=>m.dataset.edit)`);
+const rs = sels => Promise.all(sels.map(rect));
+const same3 = (a, b, fx, fy) => a.every((r, i) => Math.abs(b[i].w - r.w * fx) < 2 && Math.abs(b[i].h - r.h * fy) < 2 && Math.abs((b[i].x - b[0].x) - (r.x - a[0].x) * fx) < 2 && Math.abs((b[i].y - b[0].y) - (r.y - a[0].y) * fy) < 2);
+const P = [1, 2, 3].map(n => `.poster:nth-child(${n})`), p3 = await rect(P[2]), p4 = await rect('.poster:nth-child(4)');
+await dragFrom(20, p3.y + p3.h + 8, p3.x + p3.w + 6 - 20, -(p3.h + 16));
+check('빈 곳 끌기: 포스터 3개만 선택(안쪽 부품 제외)', (await many()).join() === 'card:pia,card:bbibot,card:escape-room', (await many()).join());
+await shot('t1c-multi');
+const m0 = await rs(P); await pull('#ed-h', -60, -30); const m1 = await rs(P), f = m1[0].w / m0[0].w;
+check('함께: 크기·간격 같은 비율', f < .95 && same3(m0, m1, f, f), `비율 ${m1.map((r, i) => (r.w / m0[i].w).toFixed(3)).join(',')}`);
+check('함께: 안 고른 포스터는 그대로', Math.abs((await rect('.poster:nth-child(4)')).w - p4.w) < .5 && !(await L('g:lineup-card') || {}).w);
+await key('KeyZ', 'z', 2);
+check('함께: Ctrl+Z', same3(m0, await rs(P), 1, 1) && (await many()).length === 3);
+await pull('#ed-w', -80, 0); const m2 = await rs(P), fw = m2[0].w / m0[0].w;
+check('함께: 가로만', fw < .95 && same3(m0, m2, fw, 1), `가로 ${fw.toFixed(3)}`);
+await key('KeyZ', 'z', 2); await pull('#ed-v', 0, -40); const m3 = await rs(P), fh = m3[0].h / m0[0].h;
+check('함께: 세로만', fh < .95 && same3(m0, m3, 1, fh), `세로 ${fh.toFixed(3)}`);
+await key('KeyZ', 'z', 2); await mouse('mouseMoved', m0[1].x + 40, m0[1].y + 60); await sleep(700);   // 올린 작품으로 위 큰 화면이 바뀌며 높이가 1px 달라질 수 있어, 바뀐 뒤부터 잰다
+const m5 = await rs(P); await dragFrom(m0[1].x + 40, m0[1].y + 60, 25, 15); const m4 = await rs(P);
+check('함께: 끌어서 이동', m4.every((r, i) => Math.abs(r.x - m5[i].x - 25) < 1 && Math.abs(r.y - m5[i].y - 15) < 1), m4.map((r, i) => `${(r.x - m5[i].x).toFixed(1)},${(r.y - m5[i].y).toFixed(1)}`).join(' '));
+await ev(`(()=>{const i=document.querySelector('#ed-s');i.focus();i.value=80;i.blur();i.dispatchEvent(new Event('change'))})()`);
+check('함께: 전체 80% 입력', same3(m4, await rs(P), .8, .8) && (await ev(`document.querySelector('#ed-s').value`)) === '100');
+// 크기가 서로 다른 글 객체: 제목 줄 오른쪽 빈 곳에서 시작
+await ev(`layout=JSON.parse(${JSON.stringify(keep)});applyLayout();select(null)`);
+const B = ['#bb-title', '#bb-sub', '#bb-hook', '#bb-play'], bp = await rect('#bb-play'), bt = await rect('#bb-title');
+await dragFrom(700, bt.y - 4, 30 - 700, bp.y + bp.h + 6 - (bt.y - 4));
+check('빈 곳 끌기: 위 큰 화면 글 4개', (await many()).join() === 'bb:title,bb:sub,bb:hook,bb:play', (await many()).join());
+const t0 = await rs(B); await pull('#ed-h', -80, -50); const t1 = await rs(B), ft = t1[0].w / t0[0].w;
+check('함께: 글도 크기·간격 같은 비율', ft < .95 && same3(t0, t1, ft, ft), `비율 ${t1.map((r, i) => (r.w / t0[i].w).toFixed(3)).join(',')}`);
+await key('Delete', 'Delete');
+check('함께: Delete 원래대로', same3(t0, await rs(B), 1, 1));
+await mouse('mousePressed', 700, 250); await mouse('mouseReleased', 700, 250); await sleep(150);
+check('빈 곳 누르면 선택 해제', (await ev(`multi.length === 0 && sel === null`)));
+await ev(`(()=>{layout=JSON.parse(${JSON.stringify(keep)});applyLayout();select(null);document.querySelector('#ed-group').checked=false})()`);
 
 // 저장 안 하고 끄면 물어봄(테스트는 '확인' = 저장)
 await key('KeyE', 'e', 2);
