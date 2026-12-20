@@ -75,6 +75,7 @@ a { color: inherit; }
 .cat-head h2 { font-size: 20px; font-weight: 800; }
 .cat-desc { color: var(--text-2); font-size: 13.5px; margin: 6px 0 16px; }
 .tiles { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.cat.wide { margin-top: 24px; } .cat.wide .tiles { flex-flow: row wrap; gap: 14px 44px; } .cat.wide .tile { width: calc((50% - 22px) * var(--tile-w, 1)); }   /* 가벼운 사이트: 수가 많아 맨 아래 넓은 판에 두 줄로 */
 .tile { position: relative; display: grid; grid-template-columns: 116px 1fr; gap: 12px; zoom: var(--tile-s, 1); width: calc(100% * var(--tile-w, 1)); min-height: calc(188px * var(--tile-h, 1)); text-decoration: none; outline: none; transition: opacity .3s; }
 .t-info { font-size: 12.5px; line-height: 1.35; min-width: 0; }
 .t-no { display: block; font-size: 18px; line-height: 1.2; font-weight: 800; margin-bottom: 8px; }
@@ -287,7 +288,9 @@ async function load() {
     desc: sec.querySelector('.cat-desc')?.textContent || '',
     cards: [...sec.querySelectorAll('a.card')].map(a => {
       const st = a.querySelector('.status'), [title, sub = ''] = a.querySelector('.card-title').textContent.split(' — ');
-      const it = { slug: a.getAttribute('href').match(/projects\/(.+)\.html/)[1], title, sub,
+      const href = a.getAttribute('href'), page = href?.match(/^projects\/(.+)\.html/)?.[1];
+      // 가벼운 사이트: 상세 페이지 없이 바깥 주소로 바로 가거나(href), 주소를 적지 않은 카드(null)
+      const it = { slug: page || a.dataset.slug, page: !!page, link: page ? `#p/${page}` : href, title, sub,
         desc: a.querySelector('.card-desc').textContent, status: [st.classList[1], st.textContent],
         cat: sec.querySelector('h2').textContent, catId: sec.id };
       items[it.slug] = it;
@@ -318,7 +321,7 @@ function posterHTML(it, num) {
 // 분야별 목록의 프로그램 한 줄: 왼쪽 정보 칸 + 오른쪽 가로 띠(이름 · 설명)
 function rowHTML(it, no) {
   const g = part => `data-edit="r:${it.slug}:${part}" data-group="g:tile:${part}"`;
-  return `<a class="tile" href="#p/${it.slug}" data-edit="card:${it.slug}" data-group="g:tile-card">
+  return `<a class="tile"${it.link ? ` href="${it.link}"` : ''}${it.link && !it.page ? ' target="_blank" rel="noopener"' : ''} data-edit="card:${it.slug}" data-group="g:tile-card">
     <div class="t-info" ${g('info')}><b class="t-no">${String(no).padStart(3, '0')}</b>
       <dl><dt>이름</dt><dd>${it.title}</dd>${it.sub ? `<dt>종류</dt><dd>${it.sub}</dd>` : ''}<dt>상태</dt><dd>${it.status[1]}</dd></dl></div>
     <div class="t-ban">
@@ -330,17 +333,20 @@ function render(cats) {
   $('#lineup-row').innerHTML = LINEUP.map((l, i) => `
     <a class="poster" href="#p/${l.slug}" data-slug="${l.slug}" data-edit="card:${l.slug}" data-group="g:lineup-card">${posterHTML(items[l.slug], String(i + 1).padStart(2, '0'))}</a>`).join('');
 
-  const inLineup = new Set(LINEUP.map(l => l.slug)), cols = [[], []], tall = [0, 0]; let no = 0;
+  const inLineup = new Set(LINEUP.map(l => l.slug)), cols = [[], []], tall = [0, 0]; let no = 0, wide = '';
   for (const c of cats) {
     const rest = c.cards.filter(it => !inLineup.has(it.slug)); if (!rest.length) continue;
-    const to = tall[0] <= tall[1] ? 0 : 1; tall[to] += rest.length + .6;   // 짧은 쪽 세로줄에 이어 붙임
-    cols[to].push(`<section class="cat" id="${c.id}">
+    const light = c.id === 'cat-light';
+    const html = `<section class="cat${light ? ' wide' : ''}" id="${c.id}">
       <div class="cat-head" data-edit="cat:${c.id}:head" data-group="g:cat-head"><span class="num">${c.num}</span><h2>${c.name}</h2></div>
       <p class="cat-desc" data-edit="cat:${c.id}:desc" data-group="g:cat-desc">${c.desc}</p>
       <div class="tiles">${rest.map(it => rowHTML(it, ++no)).join('')}</div>
-    </section>`);
+    </section>`;
+    if (light) { wide += html; continue; }
+    const to = tall[0] <= tall[1] ? 0 : 1; tall[to] += rest.length + .6;   // 짧은 쪽 세로줄에 이어 붙임
+    cols[to].push(html);
   }
-  $('#cats').innerHTML = `<h2 class="row-title" data-edit="cats:title">전체 작업</h2><div class="sheets">${cols.map(c => `<div>${c.join('')}</div>`).join('')}</div>`;
+  $('#cats').innerHTML = `<h2 class="row-title" data-edit="cats:title">전체 작업</h2><div class="sheets">${cols.map(c => `<div>${c.join('')}</div>`).join('')}</div>${wide}`;
   $('#topnav').innerHTML += cats.filter(c => $('#' + c.id)).map(c => `<a href="#${c.id}">${c.name}</a>`).join('');
 
   document.querySelectorAll('.poster').forEach(p => ['mouseenter', 'focus'].forEach(e => p.addEventListener(e, () => plaque(p.dataset.slug))));
@@ -373,7 +379,7 @@ document.addEventListener('click', e => {
   if (a) { fromCard = a.closest('.poster, .tile') || a; pushed = true; }
 });
 addEventListener('hashchange', route);
-function route() { const m = location.hash.match(/^#p\/([\w-]+)$/); m && items[m[1]] ? openModal(m[1]) : closeModal(true); }
+function route() { const m = location.hash.match(/^#p\/([\w-]+)$/); m && items[m[1]]?.page ? openModal(m[1]) : closeModal(true); }
 
 function stageHTML(it) {
   const iv = it.intro || {};
